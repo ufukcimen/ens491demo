@@ -1,0 +1,9 @@
+node_modules/
+web/dist/
+*.log
+.DS_Store
+.env
+.env.*
+coverage/
+# Local platform data when AIDP_HOME points inside the repository (it should not, but be safe)
+.aidp/

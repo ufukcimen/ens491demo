@@ -1,0 +1,27 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "aidp",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "node_modules/tsx/dist/cli.mjs",
+        "server/src/main.ts",
+        "--no-open"
+      ],
+      "port": 4317
+    },
+    {
+      "name": "aidp-second",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "node_modules/tsx/dist/cli.mjs",
+        "server/src/main.ts",
+        "--no-open",
+        "--port",
+        "4318"
+      ],
+      "port": 4318
+    }
+  ]
+}

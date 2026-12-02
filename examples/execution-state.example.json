@@ -1,0 +1,806 @@
+{
+  "_about": "Execution state written by the program during a real run of the Mini Kanban example in PRACTICE MODE on 2026-11-12: built-in example plan, simulated coding agent (tool \"mock\", no AI was called) and the local stand-in for GitHub (pull request URLs start with practice://). T-02 failed its first attempt (simulated failing checks) and passed on an explicit retry; T-04 was assigned to a developer and delivered through a pushed branch; the run was stopped in sprint S2 with T-07 awaiting review. Only absolute paths were replaced by <data-folder> and <workspace>; nothing else was edited. The real file is <data-folder>/projects/<project>/state.json and has no _about key.",
+  "schemaVersion": 1,
+  "projectId": "mini-kanban",
+  "approved": true,
+  "approvedAt": "2026-11-12T08:36:25.025Z",
+  "planHash": "ad31ecfeda06060a8e246767e1ee529250c21b89c1408d67d49d76742b94fb9a",
+  "sprints": {
+    "S1": {
+      "status": "done",
+      "startedAt": "2026-11-12T08:36:25.025Z",
+      "completedAt": "2026-11-12T08:38:35.288Z"
+    },
+    "S2": {
+      "status": "active",
+      "startedAt": "2026-11-12T08:38:35.755Z",
+      "completedAt": null
+    },
+    "S3": {
+      "status": "not_started",
+      "startedAt": null,
+      "completedAt": null
+    }
+  },
+  "tasks": {
+    "T-01": {
+      "taskId": "T-01",
+      "status": "MERGED",
+      "assignee": "ai",
+      "attempt": 1,
+      "tool": "mock",
+      "model": null,
+      "billingMode": "none",
+      "branch": "task/T-01",
+      "worktree": "<workspace>/mini-kanban/worktrees/T-01",
+      "port": 41001,
+      "startedAt": "2026-11-12T08:36:35.377Z",
+      "finishedAt": "2026-11-12T08:36:36.177Z",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "cancelled": false
+      },
+      "usage": null,
+      "verification": {
+        "passed": true,
+        "failureKind": null,
+        "checks": [
+          {
+            "name": "agent_exit",
+            "passed": true,
+            "detail": "The coding agent exited normally."
+          },
+          {
+            "name": "branch",
+            "passed": true,
+            "detail": "On task/T-01."
+          },
+          {
+            "name": "changes",
+            "passed": true,
+            "detail": "4 file(s) changed."
+          },
+          {
+            "name": "scope",
+            "passed": true,
+            "detail": "All changed files are within the declared files."
+          },
+          {
+            "name": "setup",
+            "passed": true,
+            "detail": "\"npm install\" passed."
+          },
+          {
+            "name": "command",
+            "passed": true,
+            "detail": "\"npm run verify\" passed."
+          }
+        ],
+        "command": "npm run verify",
+        "exitCode": 0,
+        "durationMs": 396,
+        "outputTail": "> simulated-project@0.0.0 verify\n> node -e \"if(require('fs').existsSync('simulated-failure.sqlite')){console.error('1 test failed (simulated)');process.exit(1)}console.log('Simulated project: checks passed.')\"\n\nSimulated project: checks passed.",
+        "logPath": "<data-folder>/projects/mini-kanban/logs/T-01/attempt-1/verification.log",
+        "changedFiles": [
+          ".gitignore",
+          "README.md",
+          "package-lock.json",
+          "package.json",
+          "test/smoke.test.js"
+        ],
+        "outOfScopeFiles": [],
+        "criteria": [
+          {
+            "text": "After \"npm install\", \"npm run verify\" exits with code 0 from a fresh checkout.",
+            "verifiedBy": "test",
+            "status": "covered_by_checks"
+          },
+          {
+            "text": "node_modules and *.sqlite files are ignored by Git.",
+            "verifiedBy": "human",
+            "status": "needs_human_review"
+          },
+          {
+            "text": "The README explains how to install, start and verify the project.",
+            "verifiedBy": "human",
+            "status": "needs_human_review"
+          }
+        ],
+        "verifiedSha": "58c050679c5627e38032bbc0fbf41ede21255e06",
+        "at": "2026-11-12T08:36:35.956Z"
+      },
+      "summary": "This change is for task T-01, \"Project foundation and verification command\". It touches 5 files.\n- New: .gitignore, README.md, package-lock.json, package.json, test/smoke.test.js\nThis run used the simulated agent: the files contain placeholders, not a real implementation.",
+      "agentReport": "Simulated run: wrote placeholder content to 4 file(s). No real implementation was produced.",
+      "commit": "58c050679c5627e38032bbc0fbf41ede21255e06",
+      "pr": {
+        "number": 1,
+        "url": "practice://me/mini-kanban/pull/1",
+        "state": "closed",
+        "merged": true,
+        "headSha": "58c050679c5627e38032bbc0fbf41ede21255e06",
+        "mergeCommitSha": "ea7141e547f5412605cc841931164f9c833d2cc2",
+        "mergedAt": "2026-11-12T08:36:36.927Z"
+      },
+      "failure": null,
+      "reviewNote": null,
+      "needsAttention": null,
+      "logs": {
+        "dir": "<data-folder>/projects/mini-kanban/logs/T-01/attempt-1",
+        "stdout": "<data-folder>/projects/mini-kanban/logs/T-01/attempt-1/agent.log",
+        "stderr": "<data-folder>/projects/mini-kanban/logs/T-01/attempt-1/agent.stderr.log",
+        "events": "<data-folder>/projects/mini-kanban/logs/T-01/attempt-1/events.jsonl",
+        "verification": "<data-folder>/projects/mini-kanban/logs/T-01/attempt-1/verification.log"
+      },
+      "owner": null,
+      "agentPid": null,
+      "history": []
+    },
+    "T-02": {
+      "taskId": "T-02",
+      "status": "MERGED",
+      "assignee": "ai",
+      "attempt": 2,
+      "tool": "mock",
+      "model": null,
+      "billingMode": "none",
+      "branch": "task/T-02",
+      "worktree": "<workspace>/mini-kanban/worktrees/T-02",
+      "port": 41001,
+      "startedAt": "2026-11-12T08:37:55.310Z",
+      "finishedAt": "2026-11-12T08:37:58.644Z",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "cancelled": false
+      },
+      "usage": null,
+      "verification": {
+        "passed": true,
+        "failureKind": null,
+        "checks": [
+          {
+            "name": "agent_exit",
+            "passed": true,
+            "detail": "The coding agent exited normally."
+          },
+          {
+            "name": "branch",
+            "passed": true,
+            "detail": "On task/T-02."
+          },
+          {
+            "name": "changes",
+            "passed": true,
+            "detail": "2 file(s) changed."
+          },
+          {
+            "name": "scope",
+            "passed": true,
+            "detail": "All changed files are within the declared files."
+          },
+          {
+            "name": "setup",
+            "passed": true,
+            "detail": "\"npm install\" passed."
+          },
+          {
+            "name": "command",
+            "passed": true,
+            "detail": "\"npm run verify\" passed."
+          }
+        ],
+        "command": "npm run verify",
+        "exitCode": 0,
+        "durationMs": 437,
+        "outputTail": "> simulated-project@0.0.0 verify\n> node -e \"if(require('fs').existsSync('simulated-failure.sqlite')){console.error('1 test failed (simulated)');process.exit(1)}console.log('Simulated project: checks passed.')\"\n\nSimulated project: checks passed.",
+        "logPath": "<data-folder>/projects/mini-kanban/logs/T-02/attempt-2/verification.log",
+        "changedFiles": [
+          "server/db.js",
+          "test/db.test.js"
+        ],
+        "outOfScopeFiles": [],
+        "criteria": [
+          {
+            "text": "Opening the database twice on the same file keeps previously stored boards, columns and cards.",
+            "verifiedBy": "test",
+            "status": "covered_by_checks"
+          },
+          {
+            "text": "Deleting a board removes its columns and cards; deleting a column removes its cards.",
+            "verifiedBy": "test",
+            "status": "covered_by_checks"
+          },
+          {
+            "text": "Tests create their database in a temporary folder and remove it afterwards.",
+            "verifiedBy": "test",
+            "status": "covered_by_checks"
+          }
+        ],
+        "verifiedSha": "2706f92436a969da13a7c9bb5b9e284c358ea34f",
+        "at": "2026-11-12T08:37:58.413Z"
+      },
+      "summary": "This change is for task T-02, \"SQLite database layer\". It touches 2 files.\n- New: server/db.js, test/db.test.js\nThis run used the simulated agent: the files contain placeholders, not a real implementation.",
+      "agentReport": "Simulated run: wrote placeholder content to 2 file(s). No real implementation was produced.",
+      "commit": "2706f92436a969da13a7c9bb5b9e284c358ea34f",
+      "pr": {
+        "number": 2,
+        "url": "practice://me/mini-kanban/pull/2",
+        "state": "closed",
+        "merged": true,
+        "headSha": "2706f92436a969da13a7c9bb5b9e284c358ea34f",
+        "mergeCommitSha": "7372f171fd0843843fe856feed24d2c7310d1ce1",
+        "mergedAt": "2026-11-12T08:38:33.616Z"
+      },
+      "failure": null,
+      "reviewNote": null,
+      "needsAttention": null,
+      "logs": {
+        "dir": "<data-folder>/projects/mini-kanban/logs/T-02/attempt-2",
+        "stdout": "<data-folder>/projects/mini-kanban/logs/T-02/attempt-2/agent.log",
+        "stderr": "<data-folder>/projects/mini-kanban/logs/T-02/attempt-2/agent.stderr.log",
+        "events": "<data-folder>/projects/mini-kanban/logs/T-02/attempt-2/events.jsonl",
+        "verification": "<data-folder>/projects/mini-kanban/logs/T-02/attempt-2/verification.log"
+      },
+      "owner": null,
+      "agentPid": null,
+      "history": [
+        {
+          "attempt": 1,
+          "assignee": "ai",
+          "tool": "mock",
+          "model": null,
+          "startedAt": "2026-11-12T08:37:04.519Z",
+          "finishedAt": "2026-11-12T08:37:07.622Z",
+          "outcome": "FAILED",
+          "failure": {
+            "kind": "test_failure",
+            "message": "\"npm run verify\" exited with code 1.",
+            "at": "2026-11-12T08:37:07.622Z"
+          }
+        }
+      ]
+    },
+    "T-04": {
+      "taskId": "T-04",
+      "status": "MERGED",
+      "assignee": "developer",
+      "attempt": 1,
+      "tool": null,
+      "model": null,
+      "billingMode": null,
+      "branch": "task/T-04",
+      "worktree": null,
+      "port": null,
+      "startedAt": "2026-11-12T08:37:04.565Z",
+      "finishedAt": "2026-11-12T08:38:33.397Z",
+      "exit": null,
+      "usage": null,
+      "verification": {
+        "passed": true,
+        "failureKind": null,
+        "checks": [
+          {
+            "name": "changes",
+            "passed": true,
+            "detail": "5 file(s) changed."
+          },
+          {
+            "name": "scope",
+            "passed": true,
+            "detail": "All changed files are within the declared files."
+          },
+          {
+            "name": "setup",
+            "passed": true,
+            "detail": "\"npm install\" passed."
+          },
+          {
+            "name": "command",
+            "passed": true,
+            "detail": "\"npm run verify\" passed."
+          }
+        ],
+        "command": "npm run verify",
+        "exitCode": 0,
+        "durationMs": 381,
+        "outputTail": "> simulated-project@0.0.0 verify\n> node -e \"if(require('fs').existsSync('simulated-failure.sqlite')){console.error('1 test failed (simulated)');process.exit(1)}console.log('Simulated project: checks passed.')\"\n\nSimulated project: checks passed.",
+        "logPath": "<data-folder>/projects/mini-kanban/logs/T-04/attempt-1/verification.log",
+        "changedFiles": [
+          "test/web-api.test.js",
+          "web/api.js",
+          "web/boards.js",
+          "web/index.html",
+          "web/styles.css"
+        ],
+        "outOfScopeFiles": [],
+        "criteria": [
+          {
+            "text": "The API client module builds the correct request for each board operation.",
+            "verifiedBy": "test",
+            "status": "covered_by_checks"
+          },
+          {
+            "text": "The page lists boards and lets the user create, rename and delete a board.",
+            "verifiedBy": "human",
+            "status": "needs_human_review"
+          },
+          {
+            "text": "With no boards, the page shows an explanation and a \"Create board\" button.",
+            "verifiedBy": "human",
+            "status": "needs_human_review"
+          }
+        ],
+        "verifiedSha": "0720d8ed27c28d2d8e444876a46aec888eb25c2d",
+        "at": "2026-11-12T08:38:00.085Z"
+      },
+      "summary": "This change is for task T-04, \"Web page shell with board list\". It touches 5 files.\n- New: test/web-api.test.js, web/api.js, web/boards.js, web/index.html, web/styles.css\nThis summary lists facts only; no AI-written description is available for this change.",
+      "agentReport": null,
+      "commit": "0720d8ed27c28d2d8e444876a46aec888eb25c2d",
+      "pr": {
+        "number": 3,
+        "url": "practice://me/mini-kanban/pull/3",
+        "state": "closed",
+        "merged": true,
+        "headSha": "0720d8ed27c28d2d8e444876a46aec888eb25c2d",
+        "mergeCommitSha": "838dcc4352d4ae6d6372f3aeb89a7af8096b8acc",
+        "mergedAt": "2026-11-12T08:38:33.316Z"
+      },
+      "failure": null,
+      "reviewNote": null,
+      "needsAttention": null,
+      "logs": {
+        "dir": "<data-folder>/projects/mini-kanban/logs/T-04/attempt-1",
+        "stdout": "<data-folder>/projects/mini-kanban/logs/T-04/attempt-1/agent.log",
+        "stderr": "<data-folder>/projects/mini-kanban/logs/T-04/attempt-1/agent.stderr.log",
+        "events": "<data-folder>/projects/mini-kanban/logs/T-04/attempt-1/events.jsonl",
+        "verification": "<data-folder>/projects/mini-kanban/logs/T-04/attempt-1/verification.log"
+      },
+      "owner": null,
+      "agentPid": null,
+      "history": []
+    },
+    "T-03": {
+      "taskId": "T-03",
+      "status": "MERGED",
+      "assignee": "ai",
+      "attempt": 1,
+      "tool": "mock",
+      "model": null,
+      "billingMode": "none",
+      "branch": "task/T-03",
+      "worktree": "<workspace>/mini-kanban/worktrees/T-03",
+      "port": 41001,
+      "startedAt": "2026-11-12T08:38:33.933Z",
+      "finishedAt": "2026-11-12T08:38:34.737Z",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "cancelled": false
+      },
+      "usage": null,
+      "verification": {
+        "passed": true,
+        "failureKind": null,
+        "checks": [
+          {
+            "name": "agent_exit",
+            "passed": true,
+            "detail": "The coding agent exited normally."
+          },
+          {
+            "name": "branch",
+            "passed": true,
+            "detail": "On task/T-03."
+          },
+          {
+            "name": "changes",
+            "passed": true,
+            "detail": "4 file(s) changed."
+          },
+          {
+            "name": "scope",
+            "passed": true,
+            "detail": "All changed files are within the declared files."
+          },
+          {
+            "name": "setup",
+            "passed": true,
+            "detail": "\"npm install\" passed."
+          },
+          {
+            "name": "command",
+            "passed": true,
+            "detail": "\"npm run verify\" passed."
+          }
+        ],
+        "command": "npm run verify",
+        "exitCode": 0,
+        "durationMs": 399,
+        "outputTail": "> simulated-project@0.0.0 verify\n> node -e \"if(require('fs').existsSync('simulated-failure.sqlite')){console.error('1 test failed (simulated)');process.exit(1)}console.log('Simulated project: checks passed.')\"\n\nSimulated project: checks passed.",
+        "logPath": "<data-folder>/projects/mini-kanban/logs/T-03/attempt-1/verification.log",
+        "changedFiles": [
+          "server/app.js",
+          "server/index.js",
+          "server/routes/boards.js",
+          "test/boards.test.js"
+        ],
+        "outOfScopeFiles": [],
+        "criteria": [
+          {
+            "text": "GET, POST, PATCH and DELETE on /api/boards list, create, rename and delete boards with correct status codes.",
+            "verifiedBy": "test",
+            "status": "covered_by_checks"
+          },
+          {
+            "text": "A new board is created with the columns \"To do\", \"Doing\" and \"Done\".",
+            "verifiedBy": "test",
+            "status": "covered_by_checks"
+          },
+          {
+            "text": "Any module in server/routes/ is registered without editing server/app.js.",
+            "verifiedBy": "test",
+            "status": "covered_by_checks"
+          },
+          {
+            "text": "\"npm start\" starts the server and prints the local address.",
+            "verifiedBy": "human",
+            "status": "needs_human_review"
+          }
+        ],
+        "verifiedSha": "6de5ffaea141acdcb62d9393d938a2f408ccfd3b",
+        "at": "2026-11-12T08:38:34.510Z"
+      },
+      "summary": "This change is for task T-03, \"API server with board endpoints\". It touches 4 files.\n- New: server/app.js, server/index.js, server/routes/boards.js, test/boards.test.js\nThis run used the simulated agent: the files contain placeholders, not a real implementation.",
+      "agentReport": "Simulated run: wrote placeholder content to 4 file(s). No real implementation was produced.",
+      "commit": "6de5ffaea141acdcb62d9393d938a2f408ccfd3b",
+      "pr": {
+        "number": 4,
+        "url": "practice://me/mini-kanban/pull/4",
+        "state": "closed",
+        "merged": true,
+        "headSha": "6de5ffaea141acdcb62d9393d938a2f408ccfd3b",
+        "mergeCommitSha": "39a0ae781cba30fe05314c6a6867c273c286586f",
+        "mergedAt": "2026-11-12T08:38:35.205Z"
+      },
+      "failure": null,
+      "reviewNote": null,
+      "needsAttention": null,
+      "logs": {
+        "dir": "<data-folder>/projects/mini-kanban/logs/T-03/attempt-1",
+        "stdout": "<data-folder>/projects/mini-kanban/logs/T-03/attempt-1/agent.log",
+        "stderr": "<data-folder>/projects/mini-kanban/logs/T-03/attempt-1/agent.stderr.log",
+        "events": "<data-folder>/projects/mini-kanban/logs/T-03/attempt-1/events.jsonl",
+        "verification": "<data-folder>/projects/mini-kanban/logs/T-03/attempt-1/verification.log"
+      },
+      "owner": null,
+      "agentPid": null,
+      "history": []
+    },
+    "T-05": {
+      "taskId": "T-05",
+      "status": "MERGED",
+      "assignee": "ai",
+      "attempt": 1,
+      "tool": "mock",
+      "model": null,
+      "billingMode": "none",
+      "branch": "task/T-05",
+      "worktree": "<workspace>/mini-kanban/worktrees/T-05",
+      "port": 41001,
+      "startedAt": "2026-11-12T08:38:35.974Z",
+      "finishedAt": "2026-11-12T08:38:36.830Z",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "cancelled": false
+      },
+      "usage": null,
+      "verification": {
+        "passed": true,
+        "failureKind": null,
+        "checks": [
+          {
+            "name": "agent_exit",
+            "passed": true,
+            "detail": "The coding agent exited normally."
+          },
+          {
+            "name": "branch",
+            "passed": true,
+            "detail": "On task/T-05."
+          },
+          {
+            "name": "changes",
+            "passed": true,
+            "detail": "2 file(s) changed."
+          },
+          {
+            "name": "scope",
+            "passed": true,
+            "detail": "All changed files are within the declared files."
+          },
+          {
+            "name": "setup",
+            "passed": true,
+            "detail": "\"npm install\" passed."
+          },
+          {
+            "name": "command",
+            "passed": true,
+            "detail": "\"npm run verify\" passed."
+          }
+        ],
+        "command": "npm run verify",
+        "exitCode": 0,
+        "durationMs": 412,
+        "outputTail": "> simulated-project@0.0.0 verify\n> node -e \"if(require('fs').existsSync('simulated-failure.sqlite')){console.error('1 test failed (simulated)');process.exit(1)}console.log('Simulated project: checks passed.')\"\n\nSimulated project: checks passed.",
+        "logPath": "<data-folder>/projects/mini-kanban/logs/T-05/attempt-1/verification.log",
+        "changedFiles": [
+          "server/routes/columns.js",
+          "test/columns.test.js"
+        ],
+        "outOfScopeFiles": [],
+        "criteria": [
+          {
+            "text": "Columns of a board are returned in their stored order.",
+            "verifiedBy": "test",
+            "status": "covered_by_checks"
+          },
+          {
+            "text": "Adding, renaming and deleting a column works and returns correct status codes, including 404 for unknown IDs.",
+            "verifiedBy": "test",
+            "status": "covered_by_checks"
+          }
+        ],
+        "verifiedSha": "dbab6bb2ea892812e518170aeca44a9f0df3b83b",
+        "at": "2026-11-12T08:38:36.592Z"
+      },
+      "summary": "This change is for task T-05, \"Column endpoints\". It touches 2 files.\n- New: server/routes/columns.js, test/columns.test.js\nThis run used the simulated agent: the files contain placeholders, not a real implementation.",
+      "agentReport": "Simulated run: wrote placeholder content to 2 file(s). No real implementation was produced.",
+      "commit": "dbab6bb2ea892812e518170aeca44a9f0df3b83b",
+      "pr": {
+        "number": 5,
+        "url": "practice://me/mini-kanban/pull/5",
+        "state": "closed",
+        "merged": true,
+        "headSha": "dbab6bb2ea892812e518170aeca44a9f0df3b83b",
+        "mergeCommitSha": "9ecc859e2daafcb78b87a05cc7a74f02da158e3d",
+        "mergedAt": "2026-11-12T08:38:37.385Z"
+      },
+      "failure": null,
+      "reviewNote": null,
+      "needsAttention": null,
+      "logs": {
+        "dir": "<data-folder>/projects/mini-kanban/logs/T-05/attempt-1",
+        "stdout": "<data-folder>/projects/mini-kanban/logs/T-05/attempt-1/agent.log",
+        "stderr": "<data-folder>/projects/mini-kanban/logs/T-05/attempt-1/agent.stderr.log",
+        "events": "<data-folder>/projects/mini-kanban/logs/T-05/attempt-1/events.jsonl",
+        "verification": "<data-folder>/projects/mini-kanban/logs/T-05/attempt-1/verification.log"
+      },
+      "owner": null,
+      "agentPid": null,
+      "history": []
+    },
+    "T-06": {
+      "taskId": "T-06",
+      "status": "MERGED",
+      "assignee": "ai",
+      "attempt": 1,
+      "tool": "mock",
+      "model": null,
+      "billingMode": "none",
+      "branch": "task/T-06",
+      "worktree": "<workspace>/mini-kanban/worktrees/T-06",
+      "port": 41002,
+      "startedAt": "2026-11-12T08:38:35.982Z",
+      "finishedAt": "2026-11-12T08:38:36.911Z",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "cancelled": false
+      },
+      "usage": null,
+      "verification": {
+        "passed": true,
+        "failureKind": null,
+        "checks": [
+          {
+            "name": "agent_exit",
+            "passed": true,
+            "detail": "The coding agent exited normally."
+          },
+          {
+            "name": "branch",
+            "passed": true,
+            "detail": "On task/T-06."
+          },
+          {
+            "name": "changes",
+            "passed": true,
+            "detail": "2 file(s) changed."
+          },
+          {
+            "name": "scope",
+            "passed": true,
+            "detail": "All changed files are within the declared files."
+          },
+          {
+            "name": "setup",
+            "passed": true,
+            "detail": "\"npm install\" passed."
+          },
+          {
+            "name": "command",
+            "passed": true,
+            "detail": "\"npm run verify\" passed."
+          }
+        ],
+        "command": "npm run verify",
+        "exitCode": 0,
+        "durationMs": 408,
+        "outputTail": "> simulated-project@0.0.0 verify\n> node -e \"if(require('fs').existsSync('simulated-failure.sqlite')){console.error('1 test failed (simulated)');process.exit(1)}console.log('Simulated project: checks passed.')\"\n\nSimulated project: checks passed.",
+        "logPath": "<data-folder>/projects/mini-kanban/logs/T-06/attempt-1/verification.log",
+        "changedFiles": [
+          "server/routes/cards.js",
+          "test/cards.test.js"
+        ],
+        "outOfScopeFiles": [],
+        "criteria": [
+          {
+            "text": "Cards of a column are returned in their stored order.",
+            "verifiedBy": "test",
+            "status": "covered_by_checks"
+          },
+          {
+            "text": "Adding, editing and deleting a card works; a card without a title is rejected with status 400.",
+            "verifiedBy": "test",
+            "status": "covered_by_checks"
+          }
+        ],
+        "verifiedSha": "feb04269fde0901545afecd7e80f655682c3c943",
+        "at": "2026-11-12T08:38:36.678Z"
+      },
+      "summary": "This change is for task T-06, \"Card endpoints\". It touches 2 files.\n- New: server/routes/cards.js, test/cards.test.js\nThis run used the simulated agent: the files contain placeholders, not a real implementation.",
+      "agentReport": "Simulated run: wrote placeholder content to 2 file(s). No real implementation was produced.",
+      "commit": "feb04269fde0901545afecd7e80f655682c3c943",
+      "pr": {
+        "number": 6,
+        "url": "practice://me/mini-kanban/pull/6",
+        "state": "closed",
+        "merged": true,
+        "headSha": "feb04269fde0901545afecd7e80f655682c3c943",
+        "mergeCommitSha": "5d25ff5d9a8cc8d0181b37da5b8a226f42d968e2",
+        "mergedAt": "2026-11-12T08:38:37.981Z"
+      },
+      "failure": null,
+      "reviewNote": null,
+      "needsAttention": null,
+      "logs": {
+        "dir": "<data-folder>/projects/mini-kanban/logs/T-06/attempt-1",
+        "stdout": "<data-folder>/projects/mini-kanban/logs/T-06/attempt-1/agent.log",
+        "stderr": "<data-folder>/projects/mini-kanban/logs/T-06/attempt-1/agent.stderr.log",
+        "events": "<data-folder>/projects/mini-kanban/logs/T-06/attempt-1/events.jsonl",
+        "verification": "<data-folder>/projects/mini-kanban/logs/T-06/attempt-1/verification.log"
+      },
+      "owner": null,
+      "agentPid": null,
+      "history": []
+    },
+    "T-07": {
+      "taskId": "T-07",
+      "status": "AWAITING_REVIEW",
+      "assignee": "ai",
+      "attempt": 1,
+      "tool": "mock",
+      "model": null,
+      "billingMode": "none",
+      "branch": "task/T-07",
+      "worktree": "<workspace>/mini-kanban/worktrees/T-07",
+      "port": 41001,
+      "startedAt": "2026-11-12T08:38:52.960Z",
+      "finishedAt": "2026-11-12T08:38:53.779Z",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "cancelled": false
+      },
+      "usage": null,
+      "verification": {
+        "passed": true,
+        "failureKind": null,
+        "checks": [
+          {
+            "name": "agent_exit",
+            "passed": true,
+            "detail": "The coding agent exited normally."
+          },
+          {
+            "name": "branch",
+            "passed": true,
+            "detail": "On task/T-07."
+          },
+          {
+            "name": "changes",
+            "passed": true,
+            "detail": "5 file(s) changed."
+          },
+          {
+            "name": "scope",
+            "passed": true,
+            "detail": "All changed files are within the declared files."
+          },
+          {
+            "name": "setup",
+            "passed": true,
+            "detail": "\"npm install\" passed."
+          },
+          {
+            "name": "command",
+            "passed": true,
+            "detail": "\"npm run verify\" passed."
+          }
+        ],
+        "command": "npm run verify",
+        "exitCode": 0,
+        "durationMs": 401,
+        "outputTail": "> simulated-project@0.0.0 verify\n> node -e \"if(require('fs').existsSync('simulated-failure.sqlite')){console.error('1 test failed (simulated)');process.exit(1)}console.log('Simulated project: checks passed.')\"\n\nSimulated project: checks passed.",
+        "logPath": "<data-folder>/projects/mini-kanban/logs/T-07/attempt-1/verification.log",
+        "changedFiles": [
+          "test/web-board.test.js",
+          "web/api.js",
+          "web/board.js",
+          "web/index.html",
+          "web/styles.css"
+        ],
+        "outOfScopeFiles": [],
+        "criteria": [
+          {
+            "text": "The API client module builds the correct request for each column and card operation.",
+            "verifiedBy": "test",
+            "status": "covered_by_checks"
+          },
+          {
+            "text": "Opening a board shows its columns and cards; adding, editing and deleting columns and cards updates the page.",
+            "verifiedBy": "human",
+            "status": "needs_human_review"
+          }
+        ],
+        "verifiedSha": "6c146f316c18e806a1df0347c99e84d123d75c9e",
+        "at": "2026-11-12T08:38:53.543Z"
+      },
+      "summary": "This change is for task T-07, \"Board view with columns and cards\". It touches 5 files.\n- New: test/web-board.test.js, web/board.js\n- Changed: web/api.js, web/index.html, web/styles.css\nThis run used the simulated agent: the files contain placeholders, not a real implementation.",
+      "agentReport": "Simulated run: wrote placeholder content to 5 file(s). No real implementation was produced.",
+      "commit": "6c146f316c18e806a1df0347c99e84d123d75c9e",
+      "pr": {
+        "number": 7,
+        "url": "practice://me/mini-kanban/pull/7",
+        "state": "open",
+        "merged": false,
+        "headSha": "6c146f316c18e806a1df0347c99e84d123d75c9e",
+        "mergeCommitSha": null,
+        "mergedAt": null
+      },
+      "failure": null,
+      "reviewNote": null,
+      "needsAttention": null,
+      "logs": {
+        "dir": "<data-folder>/projects/mini-kanban/logs/T-07/attempt-1",
+        "stdout": "<data-folder>/projects/mini-kanban/logs/T-07/attempt-1/agent.log",
+        "stderr": "<data-folder>/projects/mini-kanban/logs/T-07/attempt-1/agent.stderr.log",
+        "events": "<data-folder>/projects/mini-kanban/logs/T-07/attempt-1/events.jsonl",
+        "verification": "<data-folder>/projects/mini-kanban/logs/T-07/attempt-1/verification.log"
+      },
+      "owner": null,
+      "agentPid": null,
+      "history": []
+    }
+  },
+  "updatedAt": "2026-11-12T08:38:53.780Z"
+}

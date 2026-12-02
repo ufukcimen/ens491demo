@@ -1,0 +1,76 @@
+{
+  "$comment": "Prices, plan names and links, copied from the providers' official pages on the lastChecked date. Nothing here is hardcoded in the engine. Update this file (and lastChecked) when prices change. All amounts are USD.",
+  "lastChecked": "2026-11-12",
+  "currency": "USD",
+  "providers": {
+    "anthropic": {
+      "displayName": "Anthropic",
+      "pricingUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "apiKeysUrl": "https://platform.claude.com/settings/keys",
+      "spendLimitUrl": "https://platform.claude.com/settings/spend-limits",
+      "models": {
+        "claude-fable-5-2": { "inputPerMTok": 8, "cachedInputPerMTok": null, "outputPerMTok": 40 },
+        "claude-opus-5-5": { "inputPerMTok": 4, "cachedInputPerMTok": null, "outputPerMTok": 20 },
+        "claude-sonnet-5-5": { "inputPerMTok": 2, "cachedInputPerMTok": null, "outputPerMTok": 10 },
+        "claude-haiku-5-5": { "inputPerMTok": 0.5, "cachedInputPerMTok": null, "outputPerMTok": 2.5, "note": "$0.10 / $0.50 for prompts up to 100K tokens; the higher tier is used here so estimates err on the high side." }
+      }
+    },
+    "openai": {
+      "displayName": "OpenAI",
+      "pricingUrl": "https://developers.openai.com/api/docs/pricing",
+      "apiKeysUrl": "https://platform.openai.com/api-keys",
+      "spendLimitUrl": "https://platform.openai.com/settings/organization/limits",
+      "models": {
+        "gpt-6-astra": { "inputPerMTok": 10, "cachedInputPerMTok": 1, "outputPerMTok": 50 },
+        "gpt-6.1-sol": { "inputPerMTok": 2, "cachedInputPerMTok": 0.1, "outputPerMTok": 10 },
+        "gpt-6.1-terra": { "inputPerMTok": 1, "cachedInputPerMTok": 0.05, "outputPerMTok": 5 },
+        "gpt-6-luna": { "inputPerMTok": 0.1, "cachedInputPerMTok": 0.01, "outputPerMTok": 0.5 }
+      }
+    }
+  },
+  "subscriptions": {
+    "claude": {
+      "provider": "anthropic",
+      "subscribeUrl": "https://claude.com/pricing",
+      "usageUrl": "https://claude.ai/settings/usage",
+      "plans": [
+        { "name": "Pro", "price": "$20 per month ($17 per month billed annually)" },
+        { "name": "Max", "price": "$100 per month (5x the Pro usage)" },
+        { "name": "Ultra", "price": "$200 per month" },
+        { "name": "Team", "price": "from $25 per seat per month" },
+        { "name": "Enterprise", "price": "contact sales" }
+      ],
+      "notIncluded": "The Free plan does not include Claude Code.",
+      "limitsNote": "Usage is limited per rolling 5-hour window and per week, and is shared with the Claude chat apps."
+    },
+    "codex": {
+      "provider": "openai",
+      "subscribeUrl": "https://chatgpt.com/pricing",
+      "usageUrl": "https://chatgpt.com/codex/settings/usage",
+      "plans": [
+        { "name": "Plus", "price": "$20 per month" },
+        { "name": "Pro", "price": "$100, $200 or $500 per month" },
+        { "name": "Business", "price": "$25 per user per month ($20 billed annually)" },
+        { "name": "Go", "price": "$8 per month (small Codex allowance)" },
+        { "name": "Free", "price": "$0 (very small Codex allowance)" },
+        { "name": "Enterprise / Edu", "price": "contact sales" }
+      ],
+      "notIncluded": "",
+      "limitsNote": "Usage is limited per 5-hour window and weekly limits may also apply; Pro has no 5-hour limit."
+    }
+  },
+  "typicalUsage": {
+    "$comment": "Rough working assumptions used only until the app has recorded real token usage. They are not provider figures.",
+    "codingTask": {
+      "inputTokens": [200000, 1500000],
+      "cachedShare": 0.7,
+      "outputTokens": [6000, 40000]
+    },
+    "planningCall": {
+      "inputTokens": [3000, 20000],
+      "cachedShare": 0,
+      "outputTokens": [1500, 12000]
+    },
+    "tasksPerSprint": [3, 6]
+  }
+}

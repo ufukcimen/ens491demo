@@ -1,0 +1,450 @@
+{
+  "$comment": "Everything the platform knows about external tools: executables, install commands, login commands, flags and links. Filled in from the official documentation on the lastChecked date. Edit this file when a tool changes; no engine code needs to change.",
+  "lastChecked": "2026-11-12",
+  "extraSearchPaths": [
+    "~/.local/bin",
+    "~/.claude/local",
+    "/opt/homebrew/bin",
+    "/usr/local/bin"
+  ],
+  "githubTokenEnv": [
+    "GH_TOKEN",
+    "GITHUB_TOKEN",
+    "GH_ENTERPRISE_TOKEN",
+    "GITHUB_ENTERPRISE_TOKEN",
+    "AIDP_GIT_TOKEN"
+  ],
+  "tools": {
+    "git": {
+      "displayName": "Git",
+      "executable": "git",
+      "versionArgs": [
+        "--version"
+      ],
+      "docsUrl": "https://git-scm.com/downloads",
+      "manualSteps": [
+        "Download and install Git from https://git-scm.com/downloads, then press \"Check again\"."
+      ]
+    },
+    "node": {
+      "displayName": "Node.js",
+      "executable": "node",
+      "versionArgs": [
+        "--version"
+      ],
+      "docsUrl": "https://nodejs.org/en/download",
+      "manualSteps": [
+        "Download and install the LTS version of Node.js from https://nodejs.org/en/download."
+      ]
+    },
+    "gh": {
+      "displayName": "GitHub CLI",
+      "executable": "gh",
+      "versionArgs": [
+        "--version"
+      ],
+      "docsUrl": "https://cli.github.com/",
+      "sourceUrl": "https://github.com/cli/cli#installation",
+      "auth": {
+        "statusArgs": [
+          "auth",
+          "status"
+        ],
+        "loginArgs": [
+          "auth",
+          "login",
+          "--web",
+          "--git-protocol",
+          "https",
+          "--hostname",
+          "github.com"
+        ],
+        "tokenArgs": [
+          "auth",
+          "token"
+        ]
+      },
+      "install": [
+        {
+          "id": "brew",
+          "platforms": [
+            "darwin"
+          ],
+          "requires": "brew",
+          "argv": [
+            "brew",
+            "install",
+            "gh"
+          ]
+        },
+        {
+          "id": "winget",
+          "platforms": [
+            "win32"
+          ],
+          "requires": "winget",
+          "argv": [
+            "winget",
+            "install",
+            "--id",
+            "GitHub.cli",
+            "--source",
+            "winget"
+          ]
+        }
+      ],
+      "manualSteps": [
+        "macOS: install Homebrew (https://brew.sh) and run: brew install gh",
+        "Windows: run: winget install --id GitHub.cli --source winget",
+        "Linux: follow https://github.com/cli/cli/blob/trunk/docs/install_linux.md (needs administrator rights, so the app will not run it for you).",
+        "You can also skip the GitHub CLI entirely and paste a personal access token instead."
+      ]
+    },
+    "claude": {
+      "displayName": "Claude Code",
+      "provider": "anthropic",
+      "executable": "claude",
+      "versionArgs": [
+        "--version"
+      ],
+      "helpArgs": [
+        "--help"
+      ],
+      "docsUrl": "https://code.claude.com/docs/en/setup",
+      "sourceUrl": "https://code.claude.com/docs/en/cli-reference",
+      "auth": {
+        "statusArgs": [
+          "auth",
+          "status"
+        ],
+        "loginArgs": [
+          "auth",
+          "login"
+        ],
+        "subscriptionMarkers": [
+          "claude.ai",
+          "oauth_token"
+        ],
+        "apiKeyMarkers": [
+          "api_key",
+          "api_key_helper"
+        ]
+      },
+      "install": [
+        {
+          "id": "native",
+          "platforms": [
+            "darwin",
+            "linux"
+          ],
+          "recommended": true,
+          "shell": "curl -fsSL https://claude.ai/install.sh | bash"
+        },
+        {
+          "id": "npm",
+          "platforms": [
+            "darwin",
+            "linux",
+            "win32"
+          ],
+          "requires": "npm",
+          "argv": [
+            "npm",
+            "install",
+            "-g",
+            "@anthropic-ai/claude-code"
+          ]
+        },
+        {
+          "id": "winget",
+          "platforms": [
+            "win32"
+          ],
+          "requires": "winget",
+          "recommended": true,
+          "argv": [
+            "winget",
+            "install",
+            "Anthropic.ClaudeCode"
+          ]
+        }
+      ],
+      "manualSteps": [
+        "macOS / Linux: open a terminal and run: curl -fsSL https://claude.ai/install.sh | bash",
+        "Windows (PowerShell): irm https://claude.ai/install.ps1 | iex",
+        "Alternative with Node.js 22+: npm install -g @anthropic-ai/claude-code (never with sudo)",
+        "Then run: claude --version"
+      ],
+      "apiKeyEnv": "ANTHROPIC_API_KEY",
+      "stripEnvAlways": [
+        "ANTHROPIC_API_KEY",
+        "ANTHROPIC_AUTH_TOKEN",
+        "CLAUDE_CODE_USE_BEDROCK",
+        "CLAUDE_CODE_USE_VERTEX",
+        "CLAUDE_CODE_USE_FOUNDRY",
+        "ANTHROPIC_BASE_URL",
+        "ANTHROPIC_MODEL",
+        "ANTHROPIC_SMALL_FAST_MODEL"
+      ],
+      "stripEnvInApiMode": [
+        "CLAUDE_CODE_OAUTH_TOKEN"
+      ],
+      "stripEnvPrefixes": [
+        "CLAUDE_CODE_",
+        "CLAUDECODE",
+        "CLAUDE_AGENT_SDK_"
+      ],
+      "keepEnv": [
+        "CLAUDE_CODE_OAUTH_TOKEN"
+      ],
+      "coding": {
+        "permissionMode": "acceptEdits",
+        "allowedTools": [
+          "Read",
+          "Edit",
+          "Write",
+          "Glob",
+          "Grep",
+          "Bash(npm *)",
+          "Bash(npx *)",
+          "Bash(node *)",
+          "Bash(ls)",
+          "Bash(ls *)",
+          "Bash(cat *)",
+          "Bash(mkdir *)",
+          "Bash(git status)",
+          "Bash(git status *)",
+          "Bash(git diff)",
+          "Bash(git diff *)",
+          "Bash(git log *)"
+        ],
+        "disallowedTools": [
+          "Bash(git push *)",
+          "Bash(git merge *)",
+          "Bash(git checkout *)",
+          "Bash(git switch *)",
+          "Bash(git reset *)",
+          "Bash(git branch *)",
+          "Bash(git rebase *)",
+          "Bash(git worktree *)",
+          "Bash(gh *)",
+          "Bash(sudo *)",
+          "WebFetch",
+          "WebSearch"
+        ],
+        "extraArgs": [
+          "--setting-sources",
+          "user",
+          "--strict-mcp-config"
+        ],
+        "sandboxSettings": null,
+        "$sandboxSettingsExample": {
+          "sandbox": {
+            "enabled": true,
+            "allowUnsandboxedCommands": false,
+            "autoAllowBashIfSandboxed": true,
+            "network": {
+              "allowedDomains": [
+                "registry.npmjs.org"
+              ]
+            }
+          }
+        },
+        "maxTurnsFlag": "--max-turns",
+        "$maxTurnsFlag": "Set to null if the installed version rejects the flag; the adapter then enforces the turn limit itself by counting model turns in the event stream."
+      },
+      "planning": {
+        "extraArgs": [
+          "--tools",
+          "",
+          "--strict-mcp-config",
+          "--setting-sources",
+          "user"
+        ]
+      },
+      "requiredFlags": [
+        "--print",
+        "--output-format",
+        "--model",
+        "--max-turns",
+        "--permission-mode",
+        "--allowedTools",
+        "--disallowedTools",
+        "--tools",
+        "--system-prompt",
+        "--strict-mcp-config",
+        "--setting-sources"
+      ]
+    },
+    "codex": {
+      "displayName": "Codex CLI",
+      "provider": "openai",
+      "executable": "codex",
+      "versionArgs": [
+        "--version"
+      ],
+      "helpArgs": [
+        "exec",
+        "--help"
+      ],
+      "docsUrl": "https://developers.openai.com/codex/cli",
+      "sourceUrl": "https://github.com/openai/codex",
+      "auth": {
+        "statusArgs": [
+          "login",
+          "status"
+        ],
+        "loginArgs": [
+          "login"
+        ],
+        "subscriptionMarkers": [
+          "Logged in using ChatGPT"
+        ],
+        "apiKeyMarkers": [
+          "API key configured"
+        ]
+      },
+      "install": [
+        {
+          "id": "native",
+          "platforms": [
+            "darwin",
+            "linux"
+          ],
+          "recommended": true,
+          "shell": "curl -fsSL https://chatgpt.com/codex/install.sh | sh",
+          "env": {
+            "CODEX_NON_INTERACTIVE": "1"
+          }
+        },
+        {
+          "id": "npm",
+          "platforms": [
+            "darwin",
+            "linux",
+            "win32"
+          ],
+          "requires": "npm",
+          "argv": [
+            "npm",
+            "install",
+            "-g",
+            "@openai/codex"
+          ]
+        },
+        {
+          "id": "brew",
+          "platforms": [
+            "darwin"
+          ],
+          "requires": "brew",
+          "argv": [
+            "brew",
+            "install",
+            "--cask",
+            "codex"
+          ]
+        }
+      ],
+      "manualSteps": [
+        "macOS / Linux: open a terminal and run: curl -fsSL https://chatgpt.com/codex/install.sh | sh",
+        "Windows (PowerShell): powershell -ExecutionPolicy ByPass -c \"irm https://chatgpt.com/codex/install.ps1 | iex\"",
+        "Alternative with Node.js: npm install -g @openai/codex",
+        "Then run: codex --version"
+      ],
+      "apiKeyEnv": "CODEX_API_KEY",
+      "stripEnvAlways": [
+        "CODEX_API_KEY",
+        "OPENAI_API_KEY",
+        "OPENAI_BASE_URL"
+      ],
+      "stripEnvInApiMode": [],
+      "stripEnvPrefixes": [],
+      "keepEnv": [],
+      "coding": {
+        "sandbox": "workspace-write",
+        "configOverrides": [
+          "sandbox_workspace_write.network_access=true"
+        ],
+        "extraArgs": []
+      },
+      "planning": {
+        "sandbox": "read-only",
+        "configOverrides": [
+          "web_search=\"disabled\"",
+          "features.shell_tool=false"
+        ],
+        "extraArgs": [
+          "--skip-git-repo-check",
+          "--ephemeral"
+        ]
+      },
+      "requiredFlags": [
+        "--json",
+        "--sandbox",
+        "--model",
+        "--cd",
+        "--config",
+        "--output-last-message",
+        "--skip-git-repo-check",
+        "--ephemeral"
+      ]
+    }
+  },
+  "github": {
+    "tokenPages": {
+      "fineGrained": "https://github.com/settings/personal-access-tokens/new",
+      "classic": "https://github.com/settings/tokens/new",
+      "docs": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens"
+    },
+    "classicScopes": [
+      "repo"
+    ],
+    "fineGrainedPermissions": [
+      {
+        "permission": "Administration",
+        "level": "Read and write",
+        "why": "create the new repository"
+      },
+      {
+        "permission": "Contents",
+        "level": "Read and write",
+        "why": "push branches and merge pull requests"
+      },
+      {
+        "permission": "Pull requests",
+        "level": "Read and write",
+        "why": "open and read pull requests"
+      },
+      {
+        "permission": "Commit statuses",
+        "level": "Read-only",
+        "why": "read check results before merging"
+      },
+      {
+        "permission": "Metadata",
+        "level": "Read-only",
+        "why": "read basic repository information (selected automatically)"
+      }
+    ],
+    "apiBaseUrl": "https://api.github.com",
+    "apiVersion": "2026-03-10"
+  },
+  "providers": {
+    "$comment": "Provider APIs used for planning when a tool is in API billing mode. From the official API references on the lastChecked date.",
+    "anthropic": {
+      "baseUrl": "https://api.anthropic.com",
+      "messagesPath": "/v1/messages",
+      "modelsPath": "/v1/models?limit=1",
+      "version": "2026-10-21",
+      "maxOutputTokens": 16000,
+      "docsUrl": "https://platform.claude.com/docs/en/api/overview"
+    },
+    "openai": {
+      "baseUrl": "https://api.openai.com",
+      "responsesPath": "/v1/responses",
+      "modelsPath": "/v1/models",
+      "docsUrl": "https://developers.openai.com/api/docs/guides/text"
+    }
+  }
+}

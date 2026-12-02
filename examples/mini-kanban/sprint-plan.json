@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "sprints": [
+    {
+      "id": "S1",
+      "goal": "A running skeleton: the project installs, starts and verifies, stores boards in SQLite, and the web page lists and manages boards.",
+      "taskIds": ["T-01", "T-02", "T-04", "T-03"],
+      "waves": [["T-01"], ["T-02", "T-04"], ["T-03"]]
+    },
+    {
+      "id": "S2",
+      "goal": "A usable board: columns and cards can be created, edited and deleted through the API and on the page.",
+      "taskIds": ["T-05", "T-06", "T-07"],
+      "waves": [["T-05", "T-06"], ["T-07"]]
+    },
+    {
+      "id": "S3",
+      "goal": "The finished product: cards can be dragged between columns, the order is saved, and an end-to-end check proves it.",
+      "taskIds": ["T-08", "T-09"],
+      "waves": [["T-08"], ["T-09"]]
+    }
+  ]
+}

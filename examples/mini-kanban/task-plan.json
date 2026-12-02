@@ -1,0 +1,293 @@
+{
+  "schemaVersion": 1,
+  "verificationCommand": "npm run verify",
+  "setupCommand": "npm install",
+  "startCommand": "npm start",
+  "tasks": [
+    {
+      "id": "T-01",
+      "title": "Project foundation and verification command",
+      "description": "Set up the Node.js project: package.json with the scripts \"start\", \"test\" and \"verify\" (verify runs every check that later tasks are verified with: the test suite and a syntax check), a .gitignore that excludes node_modules and local database files, and a README with install and run instructions. Add one trivial passing test so that the verify command succeeds from a fresh checkout after \"npm install\".",
+      "requirementIds": [
+        "R-7",
+        "R-8"
+      ],
+      "acceptanceCriteria": [
+        {
+          "text": "After \"npm install\", \"npm run verify\" exits with code 0 from a fresh checkout.",
+          "verifiedBy": "test"
+        },
+        {
+          "text": "node_modules and *.sqlite files are ignored by Git.",
+          "verifiedBy": "human"
+        },
+        {
+          "text": "The README explains how to install, start and verify the project.",
+          "verifiedBy": "human"
+        }
+      ],
+      "dependencies": [],
+      "filesToCreate": [
+        "package.json",
+        "package-lock.json",
+        ".gitignore",
+        "README.md",
+        "test/smoke.test.js"
+      ],
+      "filesToModify": []
+    },
+    {
+      "id": "T-02",
+      "title": "SQLite database layer",
+      "description": "Create the database module: open (or create) the SQLite file whose path comes from the DATABASE_FILE environment variable, create the tables boards, columns and cards with ordered positions and cascading deletes, and export data-access functions for boards, columns and cards. Tests must use a temporary database file, never a shared one.",
+      "requirementIds": [
+        "R-6"
+      ],
+      "acceptanceCriteria": [
+        {
+          "text": "Opening the database twice on the same file keeps previously stored boards, columns and cards.",
+          "verifiedBy": "test"
+        },
+        {
+          "text": "Deleting a board removes its columns and cards; deleting a column removes its cards.",
+          "verifiedBy": "test"
+        },
+        {
+          "text": "Tests create their database in a temporary folder and remove it afterwards.",
+          "verifiedBy": "test"
+        }
+      ],
+      "dependencies": [
+        "T-01"
+      ],
+      "filesToCreate": [
+        "server/db.js",
+        "test/db.test.js"
+      ],
+      "filesToModify": []
+    },
+    {
+      "id": "T-03",
+      "title": "API server with board endpoints",
+      "description": "Create the HTTP server (port from the PORT environment variable, bound to localhost) that serves JSON under /api and static files from web/. Route modules placed in server/routes/ are registered automatically, so later tasks add endpoints by adding files only. Implement the board endpoints: list, create (with the three default columns), rename and delete.",
+      "requirementIds": [
+        "R-1",
+        "R-5",
+        "R-7"
+      ],
+      "acceptanceCriteria": [
+        {
+          "text": "GET, POST, PATCH and DELETE on /api/boards list, create, rename and delete boards with correct status codes.",
+          "verifiedBy": "test"
+        },
+        {
+          "text": "A new board is created with the columns \"To do\", \"Doing\" and \"Done\".",
+          "verifiedBy": "test"
+        },
+        {
+          "text": "Any module in server/routes/ is registered without editing server/app.js.",
+          "verifiedBy": "test"
+        },
+        {
+          "text": "\"npm start\" starts the server and prints the local address.",
+          "verifiedBy": "human"
+        }
+      ],
+      "dependencies": [
+        "T-02"
+      ],
+      "filesToCreate": [
+        "server/app.js",
+        "server/index.js",
+        "server/routes/boards.js",
+        "test/boards.test.js"
+      ],
+      "filesToModify": []
+    },
+    {
+      "id": "T-04",
+      "title": "Web page shell with board list",
+      "description": "Create the static web page: index.html, a stylesheet, a small API client module and the board list view where the user can see, create, rename and delete boards. The page loads the list from the API and shows a friendly message when there are no boards yet.",
+      "requirementIds": [
+        "R-1"
+      ],
+      "acceptanceCriteria": [
+        {
+          "text": "The API client module builds the correct request for each board operation.",
+          "verifiedBy": "test"
+        },
+        {
+          "text": "The page lists boards and lets the user create, rename and delete a board.",
+          "verifiedBy": "human"
+        },
+        {
+          "text": "With no boards, the page shows an explanation and a \"Create board\" button.",
+          "verifiedBy": "human"
+        }
+      ],
+      "dependencies": [
+        "T-01"
+      ],
+      "filesToCreate": [
+        "web/index.html",
+        "web/styles.css",
+        "web/api.js",
+        "web/boards.js",
+        "test/web-api.test.js"
+      ],
+      "filesToModify": []
+    },
+    {
+      "id": "T-05",
+      "title": "Column endpoints",
+      "description": "Add the column endpoints as a new route module: list the columns of a board in order, add a column at the end, rename a column and delete a column together with its cards.",
+      "requirementIds": [
+        "R-2",
+        "R-5"
+      ],
+      "acceptanceCriteria": [
+        {
+          "text": "Columns of a board are returned in their stored order.",
+          "verifiedBy": "test"
+        },
+        {
+          "text": "Adding, renaming and deleting a column works and returns correct status codes, including 404 for unknown IDs.",
+          "verifiedBy": "test"
+        }
+      ],
+      "dependencies": [
+        "T-03"
+      ],
+      "filesToCreate": [
+        "server/routes/columns.js",
+        "test/columns.test.js"
+      ],
+      "filesToModify": []
+    },
+    {
+      "id": "T-06",
+      "title": "Card endpoints",
+      "description": "Add the card endpoints as a new route module: list the cards of a column in order, add a card with a title and an optional description, edit a card and delete a card.",
+      "requirementIds": [
+        "R-3",
+        "R-5"
+      ],
+      "acceptanceCriteria": [
+        {
+          "text": "Cards of a column are returned in their stored order.",
+          "verifiedBy": "test"
+        },
+        {
+          "text": "Adding, editing and deleting a card works; a card without a title is rejected with status 400.",
+          "verifiedBy": "test"
+        }
+      ],
+      "dependencies": [
+        "T-03"
+      ],
+      "filesToCreate": [
+        "server/routes/cards.js",
+        "test/cards.test.js"
+      ],
+      "filesToModify": []
+    },
+    {
+      "id": "T-07",
+      "title": "Board view with columns and cards",
+      "description": "Add the board view to the web page: opening a board shows its columns side by side with their cards. The user can add, rename and delete columns, and add, edit and delete cards. Extend the API client with the column and card operations.",
+      "requirementIds": [
+        "R-2",
+        "R-3"
+      ],
+      "acceptanceCriteria": [
+        {
+          "text": "The API client module builds the correct request for each column and card operation.",
+          "verifiedBy": "test"
+        },
+        {
+          "text": "Opening a board shows its columns and cards; adding, editing and deleting columns and cards updates the page.",
+          "verifiedBy": "human"
+        }
+      ],
+      "dependencies": [
+        "T-04",
+        "T-05",
+        "T-06"
+      ],
+      "filesToCreate": [
+        "web/board.js",
+        "test/web-board.test.js"
+      ],
+      "filesToModify": [
+        "web/index.html",
+        "web/styles.css",
+        "web/api.js"
+      ]
+    },
+    {
+      "id": "T-08",
+      "title": "Drag and drop cards with persisted order",
+      "description": "Add the move operation: an endpoint that moves a card to a given column and position and renumbers the affected cards, and drag and drop in the board view that calls it. The position logic lives in its own module so it can be tested without a browser.",
+      "requirementIds": [
+        "R-4",
+        "R-5"
+      ],
+      "acceptanceCriteria": [
+        {
+          "text": "Moving a card within a column and across columns produces gap-free positions in both columns.",
+          "verifiedBy": "test"
+        },
+        {
+          "text": "The move endpoint rejects unknown cards and columns with status 404.",
+          "verifiedBy": "test"
+        },
+        {
+          "text": "Dragging a card to another column or position in the browser keeps its place after a page reload.",
+          "verifiedBy": "human"
+        }
+      ],
+      "dependencies": [
+        "T-07"
+      ],
+      "filesToCreate": [
+        "server/positions.js",
+        "server/routes/moves.js",
+        "web/dnd.js",
+        "test/moves.test.js"
+      ],
+      "filesToModify": [
+        "web/board.js",
+        "web/api.js"
+      ]
+    },
+    {
+      "id": "T-09",
+      "title": "End-to-end check and usage documentation",
+      "description": "Add an end-to-end test that starts the server on a free port with a temporary database, creates a board, a column and two cards through the API, moves a card, restarts the server and checks that the data is still there. Update the README with usage instructions and the list of API endpoints.",
+      "requirementIds": [
+        "R-6",
+        "R-7",
+        "R-8"
+      ],
+      "acceptanceCriteria": [
+        {
+          "text": "The end-to-end test passes as part of \"npm run verify\" and leaves no database file behind.",
+          "verifiedBy": "test"
+        },
+        {
+          "text": "The README describes how to use the board and lists the API endpoints.",
+          "verifiedBy": "human"
+        }
+      ],
+      "dependencies": [
+        "T-08"
+      ],
+      "filesToCreate": [
+        "test/e2e.test.js"
+      ],
+      "filesToModify": [
+        "README.md"
+      ]
+    }
+  ]
+}

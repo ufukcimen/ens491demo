@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "projectSummary": "Mini Kanban is a single-user task board that runs locally: boards contain columns, columns contain cards, and cards can be dragged between columns. A small Node.js API stores everything in a local SQLite database and a web page in the browser is the user interface.",
+  "requirements": [
+    { "id": "R-1", "text": "The user can create, list, rename and delete boards.", "priority": "must" },
+    { "id": "R-2", "text": "Each board has ordered columns; the user can add, rename and delete columns, and a new board starts with the columns \"To do\", \"Doing\" and \"Done\".", "priority": "must" },
+    { "id": "R-3", "text": "Each column holds ordered cards with a title and an optional description; the user can add, edit and delete cards.", "priority": "must" },
+    { "id": "R-4", "text": "The user can drag a card to another column or to another position in the same column, and the new position is still there after the page is reloaded.", "priority": "must" },
+    { "id": "R-5", "text": "A local HTTP API offers create, read, update and delete operations for boards, columns and cards, and an operation that moves a card.", "priority": "must" },
+    { "id": "R-6", "text": "All data is stored in a local SQLite database file and survives a restart of the application.", "priority": "must" },
+    { "id": "R-7", "text": "The application installs with one command and starts with one command, and needs no login or user accounts.", "priority": "should" },
+    { "id": "R-8", "text": "Automated tests cover the API and the card-moving logic, and one command runs all checks.", "priority": "should" }
+  ],
+  "assumptions": [
+    "The application is used by one person on one computer; there is no authentication and it listens on localhost only.",
+    "Deleting a board deletes its columns and cards; deleting a column deletes its cards.",
+    "Reordering columns is not required; columns keep the order in which they were created.",
+    "The user interface is plain HTML, CSS and JavaScript served by the same Node.js server, without a front-end framework.",
+    "The server port and the database file path can be set through environment variables so that tests never share a port or a database."
+  ],
+  "preferredStack": ["JavaScript", "Node.js", "SQLite"]
+}
