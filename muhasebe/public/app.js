@@ -34,6 +34,48 @@ async function refresh() {
   balanceEl.textContent = tl((await balRes.json()).balance);
 }
 
+const monthInput = document.getElementById('report-month');
+const reportErrorEl = document.getElementById('report-error');
+const reportIncomeEl = document.getElementById('report-income');
+const reportExpenseEl = document.getElementById('report-expense');
+const reportBalanceEl = document.getElementById('report-balance');
+const reportCategoriesEl = document.getElementById('report-categories');
+
+if (!monthInput.value) {
+  const now = new Date();
+  monthInput.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+}
+
+async function loadReport() {
+  const month = monthInput.value;
+  try {
+    const res = await fetch('/api/reports/monthly?month=' + encodeURIComponent(month));
+    const body = await res.json().catch(() => ({}));
+    if (res.status === 400) {
+      reportErrorEl.textContent = body.error || 'Geçersiz ay';
+      return;
+    }
+    if (!res.ok) {
+      reportErrorEl.textContent = body.error || 'Rapor yüklenemedi';
+      return;
+    }
+    reportErrorEl.textContent = '';
+    reportIncomeEl.textContent = tl(body.income);
+    reportExpenseEl.textContent = tl(body.expense);
+    reportBalanceEl.textContent = tl(body.balance);
+    reportCategoriesEl.textContent = '';
+    for (const [name, total] of Object.entries(body.categories || {})) {
+      const li = document.createElement('li');
+      li.textContent = `${name}: ${tl(total)}`;
+      reportCategoriesEl.append(li);
+    }
+  } catch {
+    reportErrorEl.textContent = 'Sunucuya ulaşılamadı';
+  }
+}
+
+monthInput.addEventListener('change', loadReport);
+
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const data = new FormData(form);
@@ -55,6 +97,7 @@ form.addEventListener('submit', async (event) => {
       form.reset();
       errorBox.textContent = '';
       await refresh();
+      await loadReport();
     } else {
       const body = await res.json().catch(() => ({}));
       errorBox.textContent = body.error || 'İstek başarısız oldu';
@@ -64,4 +107,5 @@ form.addEventListener('submit', async (event) => {
   }
 });
 
+loadReport();
 refresh().catch(() => { errorBox.textContent = 'Veriler yüklenemedi'; });
