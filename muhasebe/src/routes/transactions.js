@@ -1,3 +1,5 @@
+import { validateTransaction } from '../validate.js';
+
 export default [
   {
     method: 'POST',
@@ -9,11 +11,11 @@ export default [
       } catch {
         return ctx.sendJson(400, { error: 'request body must be valid JSON' });
       }
-      if (body === null || typeof body !== 'object' || Array.isArray(body)) {
-        return ctx.sendJson(400, { error: 'request body must be valid JSON' });
+      const result = validateTransaction(body);
+      if (result.error) {
+        return ctx.sendJson(400, { error: result.error });
       }
-      // A validate step can be inserted here, before store.add.
-      const tx = ctx.store.add(body);
+      const tx = ctx.store.add(result.value);
       ctx.sendJson(201, tx);
     },
   },
