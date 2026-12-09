@@ -2,6 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createStore } from './store.js';
 
 export class HttpError extends Error {
   constructor(status, message) {
@@ -48,7 +49,8 @@ function send(res, result) {
 export async function createApp({ dataFile }) {
   const routes = await loadRoutes();
 
-  // --- Shared context: a later task adds the ledger store here and passes it to handlers via ctx. ---
+  const store = createStore(dataFile);
+  await store.load();
 
   return http.createServer(async (req, res) => {
     try {
@@ -64,7 +66,7 @@ export async function createApp({ dataFile }) {
           throw new HttpError(400, 'request body must be valid JSON');
         }
       };
-      send(res, await route.handler({ req, url, dataFile, readJsonBody }));
+      send(res, await route.handler({ req, url, dataFile, store, readJsonBody }));
     } catch (err) {
       if (err instanceof HttpError) {
         send(res, { status: err.status, json: { error: err.message } });
