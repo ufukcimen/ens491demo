@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muhasebe</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  section { margin-bottom: 2rem; }
+  h1, h2 { margin: 0 0 .5rem; }
+  #balance { font-size: 1.6rem; font-weight: bold; }
+  form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  input, select, button { padding: .35rem; font: inherit; }
+  #form-error { color: #b00020; min-height: 1.2em; margin-top: .4rem; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border-bottom: 1px solid #ddd; padding: .3rem .5rem; text-align: left; }
+  td.num, th.num { text-align: right; }
+  .income { color: #0a7a2f; }
+  .expense { color: #b00020; }
+</style>
+</head>
+<body>
+<h1>Muhasebe</h1>
+
+<section>
+  <h2>Balance</h2>
+  <div id="balance">0.00 TL</div>
+</section>
+
+<section>
+  <h2>Add transaction</h2>
+  <form id="transaction-form">
+    <select id="type" name="type">
+      <option value="income">income</option>
+      <option value="expense">expense</option>
+    </select>
+    <input id="amount" name="amount" type="number" step="0.01" placeholder="Amount">
+    <input id="category" name="category" type="text" placeholder="Category">
+    <input id="date" name="date" type="date">
+    <input id="note" name="note" type="text" placeholder="Note (optional)">
+    <button type="submit">Add</button>
+  </form>
+  <div id="form-error" role="alert"></div>
+</section>
+
+<section>
+  <h2>Transactions</h2>
+  <table id="transactions">
+    <thead><tr><th>Date</th><th>Type</th><th>Category</th><th class="num">Amount</th><th>Note</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Monthly report</h2>
+  <label>Month <input id="report-month" type="month"></label>
+  <p>Income: <span id="report-income">0.00 TL</span> |
+     Expense: <span id="report-expense">0.00 TL</span> |
+     Balance: <span id="report-balance">0.00 TL</span></p>
+  <table id="report-categories">
+    <thead><tr><th>Category</th><th class="num">Expense total</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { startTestServer, makeTempDataFile } from './helpers.js';
+
+test('GET / serves the HTML page', async () => {
+  const s = await startTestServer({ dataFile: await makeTempDataFile() });
+  try {
+    const res = await fetch(`${s.baseUrl}/`);
+    assert.equal(res.status, 200);
+    assert.ok(res.headers.get('content-type').startsWith('text/html'));
+    const html = await res.text();
+    for (const id of ['transaction-form', 'form-error', 'transactions', 'balance', 'report-month']) {
+      assert.ok(html.includes(`id="${id}"`), id);
+    }
+  } finally {
+    await s.close();
+  }
+});
+
+test('GET /app.js serves JavaScript', async () => {
+  const s = await startTestServer({ dataFile: await makeTempDataFile() });
+  try {
+    const res = await fetch(`${s.baseUrl}/app.js`);
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get('content-type'), /javascript/);
+    await res.text();
+  } finally {
+    await s.close();
+  }
+});
