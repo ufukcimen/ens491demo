@@ -42,7 +42,7 @@ test('main.js prints listening line and answers HTTP', async () => {
     });
     const m = /^Muhasebe listening on http:\/\/localhost:(\d+)$/.exec(line.trim());
     assert.ok(m, `unexpected line: ${line}`);
-    const res = await fetch(`http://localhost:${m[1]}/`);
+    const res = await fetch(`http://localhost:${m[1]}/nope`);
     assert.equal(res.status, 404);
   } finally {
     child.removeAllListeners('exit');
