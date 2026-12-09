@@ -10,6 +10,7 @@
   label { display: grid; gap: .2rem; font-size: .9rem; }
   input, select, button { font: inherit; padding: .4rem; }
   #form-error { color: #b00020; min-height: 1.2em; }
+  #report-error { color: #b00020; min-height: 1.2em; }
   #balance { font-size: 1.5rem; font-weight: bold; }
   table { width: 100%; border-collapse: collapse; }
   th, td { text-align: left; padding: .4rem; border-bottom: 1px solid #ddd; }
@@ -49,6 +50,20 @@
   </thead>
   <tbody id="transactions"></tbody>
 </table>
+<section>
+  <h2>Aylık Rapor</h2>
+  <label>Ay
+    <input type="month" id="report-month">
+  </label>
+  <div id="report-error" role="alert"></div>
+  <div id="report">
+    <p>Gelir: <span id="report-income">0,00 TL</span></p>
+    <p>Gider: <span id="report-expense">0,00 TL</span></p>
+    <p>Bakiye: <span id="report-balance">0,00 TL</span></p>
+    <h3>Kategoriye göre giderler</h3>
+    <ul id="report-categories"></ul>
+  </div>
+</section>
 <script type="module" src="/app.js"></script>
 </body>
 </html>

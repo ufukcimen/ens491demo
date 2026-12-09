@@ -9,9 +9,10 @@ test('GET / serves the single-page UI', async () => {
     assert.equal(res.status, 200);
     assert.equal(res.headers.get('content-type'), 'text/html; charset=utf-8');
     const html = await res.text();
-    for (const id of ['transaction-form', 'form-error', 'balance', 'transactions']) {
+    for (const id of ['transaction-form', 'form-error', 'balance', 'transactions', 'report', 'report-error']) {
       assert.match(html, new RegExp('id="' + id + '"'));
     }
+    assert.match(html, /<input[^>]*type="month"[^>]*id="report-month"|<input[^>]*id="report-month"[^>]*type="month"/);
   } finally {
     await s.close();
   }
