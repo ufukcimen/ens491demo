@@ -2,6 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createStore } from './store.js';
 
 export class HttpError extends Error {
   constructor(status, message) {
@@ -36,8 +37,11 @@ function send(res, status, contentType, body) {
 export async function createApp({ dataFile }) {
   const routes = await loadRoutes();
 
-  // --- Shared context: a later task adds the ledger store here (e.g. shared.store). ---
-  const shared = { dataFile };
+  const store = createStore(dataFile);
+  await store.load();
+
+  // --- Shared context available to every route handler. ---
+  const shared = { dataFile, store };
   // --- end shared context ---
 
   return http.createServer(async (req, res) => {
