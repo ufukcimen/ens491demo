@@ -1,6 +1,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createStore } from './store.js';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const routesDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'routes');
@@ -17,6 +18,7 @@ async function loadRoutes() {
 
 export async function createApp({ dataFile } = {}) {
   const routes = await loadRoutes();
+  const store = createStore(dataFile);
 
   return http.createServer(async (req, res) => {
     const sendJson = (status, value) => {
@@ -40,7 +42,7 @@ export async function createApp({ dataFile } = {}) {
           throw new Error('request body must be valid JSON');
         }
       };
-      await route.handler(req, res, { url, sendJson, readJsonBody, dataFile });
+      await route.handler(req, res, { url, sendJson, readJsonBody, dataFile, store });
     } catch {
       if (!res.headersSent) sendJson(500, { error: 'internal error' });
       else res.end();
