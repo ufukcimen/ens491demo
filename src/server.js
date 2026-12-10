@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sendJson } from './http.js';
+import { openStore } from './store.js';
 
 const routesDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'routes');
 
@@ -18,7 +19,8 @@ async function loadRoutes() {
 
 export async function createServer({ dataFile } = {}) {
   const routes = await loadRoutes();
-  const ctx = { dataFile };
+  const store = await openStore(dataFile);
+  const ctx = { dataFile, store };
 
   return http.createServer(async (req, res) => {
     try {
