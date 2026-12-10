@@ -1,4 +1,5 @@
 import { sendJson, readJsonBody } from '../http.js';
+import { validateTransaction } from '../validate.js';
 
 export default [
   {
@@ -12,18 +13,12 @@ export default [
         sendJson(res, 400, { error: 'Invalid JSON body' });
         return;
       }
-      if (body === null || typeof body !== 'object' || Array.isArray(body)) {
-        sendJson(res, 400, { error: 'Body must be a JSON object' });
+      const result = validateTransaction(body);
+      if (!result.ok) {
+        sendJson(res, 400, { error: result.error });
         return;
       }
-      const { type, amount, category, date, note } = body;
-      const stored = await ctx.store.add({
-        type,
-        amount,
-        category: typeof category === 'string' ? category.trim() : category,
-        date,
-        note: note === undefined || note === null ? '' : note,
-      });
+      const stored = await ctx.store.add(result.value);
       sendJson(res, 201, stored);
     },
   },

@@ -88,6 +88,36 @@ test('transactions survive a restart and are written to the data file', async ()
   }
 });
 
+test('invalid input is rejected with 400 and nothing changes', async () => {
+  const s = await startServer();
+  try {
+    await post(s, sample);
+    const listBefore = await (await fetch(s.baseUrl + '/api/transactions')).json();
+    const fileBefore = await fs.readFile(s.dataFile, 'utf8');
+    const cases = [
+      { amount: 0 },
+      { amount: -5 },
+      { amount: '12.50' },
+      { amount: 1.234 },
+      { type: 'transfer' },
+      { category: '   ' },
+      { date: '2025-02-30' },
+      { date: '2025/01/01' },
+    ];
+    for (const patch of cases) {
+      const res = await post(s, { ...sample, ...patch });
+      assert.equal(res.status, 400, JSON.stringify(patch));
+      const { error } = await res.json();
+      assert.equal(typeof error, 'string');
+      assert.ok(error.length > 0);
+    }
+    assert.deepEqual(await (await fetch(s.baseUrl + '/api/transactions')).json(), listBefore);
+    assert.equal(await fs.readFile(s.dataFile, 'utf8'), fileBefore);
+  } finally {
+    await s.stop();
+  }
+});
+
 test('non-existent data file gives an empty list and is created on first add', async () => {
   const s = await startServer();
   try {
