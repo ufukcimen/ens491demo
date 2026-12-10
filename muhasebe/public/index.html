@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Muhasebe</title>
+  <style>
+    body { font-family: sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; }
+    form { display: grid; gap: .5rem; margin-bottom: 1rem; }
+    label { display: grid; gap: .2rem; }
+    #form-error { color: #b00020; min-height: 1.2em; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: .3rem; border-bottom: 1px solid #ddd; }
+    .income { color: #0a7a2f; }
+    .expense { color: #b00020; }
+  </style>
+</head>
+<body>
+  <h1>Muhasebe</h1>
+  <p>Bakiye: <strong id="balance">0.00 TL</strong></p>
+
+  <form id="transaction-form">
+    <label>Tür
+      <select name="type" required>
+        <option value="income">Gelir</option>
+        <option value="expense">Gider</option>
+      </select>
+    </label>
+    <label>Tutar (TL)
+      <input type="number" name="amount" step="0.01" required>
+    </label>
+    <label>Kategori
+      <input type="text" name="category" required>
+    </label>
+    <label>Tarih
+      <input type="date" name="date" required>
+    </label>
+    <label>Not (isteğe bağlı)
+      <input type="text" name="note">
+    </label>
+    <div id="form-error" role="alert"></div>
+    <button type="submit">Ekle</button>
+  </form>
+
+  <table>
+    <thead>
+      <tr><th>Tarih</th><th>Tür</th><th>Kategori</th><th>Tutar</th><th>Not</th></tr>
+    </thead>
+    <tbody id="transactions"></tbody>
+  </table>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
