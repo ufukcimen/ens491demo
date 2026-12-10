@@ -26,10 +26,47 @@ function renderTransactions(items) {
   }
 }
 
+const monthInput = document.getElementById('report-month');
+const reportEl = document.getElementById('report');
+const reportCatsEl = document.getElementById('report-categories');
+
+const now = new Date();
+monthInput.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+async function loadReport() {
+  reportCatsEl.replaceChildren();
+  try {
+    const res = await fetch('/api/reports/monthly?month=' + encodeURIComponent(monthInput.value));
+    const data = await res.json();
+    if (res.status !== 200) {
+      reportEl.textContent = data.error || 'Rapor alınamadı.';
+      return;
+    }
+    reportEl.textContent =
+      `Gelir: ${formatTL(data.income)} | Gider: ${formatTL(data.expense)} | Bakiye: ${formatTL(data.balance)}`;
+    const entries = Object.entries(data.categories);
+    if (entries.length === 0) {
+      const li = document.createElement('li');
+      li.textContent = 'Bu ay gider yok';
+      reportCatsEl.appendChild(li);
+    }
+    for (const [name, total] of entries) {
+      const li = document.createElement('li');
+      li.textContent = `${name}: ${formatTL(total)}`;
+      reportCatsEl.appendChild(li);
+    }
+  } catch {
+    reportEl.textContent = 'Rapor yüklenemedi.';
+  }
+}
+
+monthInput.addEventListener('change', loadReport);
+
 async function refresh() {
   const [txRes, balRes] = await Promise.all([fetch('/api/transactions'), fetch('/api/balance')]);
   renderTransactions(await txRes.json());
   balanceEl.textContent = formatTL((await balRes.json()).balance);
+  await loadReport();
 }
 
 form.addEventListener('submit', async (event) => {
