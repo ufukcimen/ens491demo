@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Muhasebe</title>
+  <style>
+    body { font-family: sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; }
+    form { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .5rem; }
+    #form-error { color: #b00020; min-height: 1.2em; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border-bottom: 1px solid #ddd; padding: .3rem; text-align: left; }
+  </style>
+</head>
+<body>
+  <h1>Muhasebe</h1>
+  <p>Balance: <strong id="balance">0.00 TL</strong></p>
+
+  <form id="add-form">
+    <select name="type" id="type" aria-label="Type">
+      <option value="income">income</option>
+      <option value="expense">expense</option>
+    </select>
+    <input name="amount" id="amount" type="number" step="0.01" placeholder="Amount" aria-label="Amount" required>
+    <input name="category" id="category" type="text" placeholder="Category" aria-label="Category" required>
+    <input name="date" id="date" type="date" aria-label="Date" required>
+    <input name="note" id="note" type="text" placeholder="Note (optional)" aria-label="Note">
+    <button type="submit">Add</button>
+  </form>
+  <div id="form-error" role="alert"></div>
+
+  <h2>Transactions</h2>
+  <table>
+    <thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Amount (TL)</th><th>Note</th></tr></thead>
+    <tbody id="transactions"></tbody>
+  </table>
+
+  <!-- Monthly report section: filled by a later task -->
+  <section id="report"></section>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
