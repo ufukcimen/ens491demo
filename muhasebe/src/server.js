@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sendError } from './http.js';
+import { loadStore } from './store.js';
 
 const routesDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'routes');
 
@@ -19,6 +20,7 @@ async function loadRoutes() {
 
 export async function createApp({ dataFile }) {
   const ctx = { dataFile };
+  ctx.store = await loadStore(dataFile);
   const routes = await loadRoutes();
   return http.createServer(async (req, res) => {
     try {
