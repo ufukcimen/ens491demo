@@ -23,6 +23,55 @@ async function load() {
   }
 }
 
+const monthInput = document.getElementById('report-month');
+const reportError = document.getElementById('report-error');
+const reportIncome = document.getElementById('report-income');
+const reportExpense = document.getElementById('report-expense');
+const reportBalance = document.getElementById('report-balance');
+const reportEmpty = document.getElementById('report-empty');
+const reportCategories = document.getElementById('report-categories');
+
+const now = new Date();
+monthInput.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+let reportSeq = 0;
+async function loadReport() {
+  const seq = ++reportSeq;
+  const month = monthInput.value;
+  const res = await fetch(`/api/reports/monthly?month=${encodeURIComponent(month)}`);
+  const data = await res.json().catch(() => ({}));
+  if (seq !== reportSeq) return;
+  reportCategories.replaceChildren();
+  reportEmpty.textContent = '';
+  if (!res.ok) {
+    reportError.textContent = data.error || 'Request failed';
+    reportIncome.textContent = '';
+    reportExpense.textContent = '';
+    reportBalance.textContent = '';
+    return;
+  }
+  reportError.textContent = '';
+  reportIncome.textContent = formatTl(data.income);
+  reportExpense.textContent = formatTl(data.expense);
+  reportBalance.textContent = formatTl(data.balance);
+  const entries = Object.entries(data.categories || {});
+  if (entries.length === 0) {
+    reportEmpty.textContent = 'No expenses this month';
+    return;
+  }
+  for (const [name, total] of entries) {
+    const li = document.createElement('li');
+    li.textContent = `${name}: ${formatTl(total)}`;
+    reportCategories.appendChild(li);
+  }
+}
+
+monthInput.addEventListener('change', () => {
+  loadReport().catch(() => {
+    reportError.textContent = 'Could not load report';
+  });
+});
+
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const data = new FormData(form);
@@ -49,6 +98,7 @@ form.addEventListener('submit', async (event) => {
     errorBox.textContent = '';
     form.reset();
     await load();
+    await loadReport();
   } catch {
     errorBox.textContent = 'Could not reach the server';
   }
@@ -56,4 +106,7 @@ form.addEventListener('submit', async (event) => {
 
 load().catch(() => {
   errorBox.textContent = 'Could not load data';
+});
+loadReport().catch(() => {
+  reportError.textContent = 'Could not load report';
 });
