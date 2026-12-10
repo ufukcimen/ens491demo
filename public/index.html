@@ -7,7 +7,7 @@
   <style>
     body { font-family: sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; }
     form { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .5rem; }
-    #form-error { color: #b00020; min-height: 1.2em; }
+    #form-error, #report-error { color: #b00020; min-height: 1.2em; }
     table { border-collapse: collapse; width: 100%; }
     th, td { border-bottom: 1px solid #ddd; padding: .3rem; text-align: left; }
   </style>
@@ -35,8 +35,20 @@
     <tbody id="transactions"></tbody>
   </table>
 
-  <!-- Monthly report section: filled by a later task -->
-  <section id="report"></section>
+  <section>
+    <h2>Monthly report</h2>
+    <input type="month" id="report-month" aria-label="Report month">
+    <div id="report-error" role="alert"></div>
+    <div id="report">
+      <p>Income: <strong id="report-income">0.00 TL</strong></p>
+      <p>Expense: <strong id="report-expense">0.00 TL</strong></p>
+      <p>Balance: <strong id="report-balance">0.00 TL</strong></p>
+      <table>
+        <thead><tr><th>Expense category</th><th>Total (TL)</th></tr></thead>
+        <tbody id="report-categories"></tbody>
+      </table>
+    </div>
+  </section>
 
   <script type="module" src="/app.js"></script>
 </body>
