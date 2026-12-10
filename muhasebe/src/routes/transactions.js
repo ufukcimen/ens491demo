@@ -1,4 +1,5 @@
 import { sendJson, sendError, readJsonBody } from '../http.js';
+import { validateTransaction } from '../validate.js';
 
 export default [
   {
@@ -14,8 +15,9 @@ export default [
         }
         throw err;
       }
-      if (body === null || typeof body !== 'object' || Array.isArray(body)) {
-        return sendError(res, 400, 'Request body must be valid JSON');
+      const problem = validateTransaction(body);
+      if (problem) {
+        return sendError(res, 400, problem);
       }
       const { type, amount, category, date, note } = body;
       const stored = await ctx.store.add({ type, amount, category, date, note });
