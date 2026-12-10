@@ -13,6 +13,9 @@ test('GET / serves the single-page UI', async () => {
     for (const needle of ['id="transaction-form"', 'id="form-error"', 'id="balance"', 'id="transactions"', 'src="/app.js"']) {
       assert.ok(html.includes(needle), 'missing ' + needle);
     }
+    assert.match(html, /<input[^>]*type="month"[^>]*id="report-month"|<input[^>]*id="report-month"[^>]*type="month"/);
+    assert.ok(html.includes('id="report"'), 'missing #report');
+    assert.ok(html.includes('id="report-categories"'), 'missing #report-categories');
   } finally { await s.close(); }
 });
 
