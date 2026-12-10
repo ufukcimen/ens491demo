@@ -1,7 +1,18 @@
 import crypto from 'node:crypto';
+import { validateTransaction } from '../validate.js';
 
 async function createTransaction(req, res, ctx) {
-  const body = await ctx.readJson(req);
+  let body;
+  try {
+    body = await ctx.readJson(req);
+  } catch (err) {
+    if (err.code === 'INVALID_JSON') {
+      return ctx.sendJson(res, 400, { error: 'Request body must be valid JSON' });
+    }
+    throw err;
+  }
+  const message = validateTransaction(body);
+  if (message) return ctx.sendJson(res, 400, { error: message });
   const transaction = {
     id: crypto.randomUUID(),
     type: body.type,
