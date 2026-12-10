@@ -9,7 +9,7 @@ test('GET / serves the page', async () => {
     assert.equal(res.status, 200);
     assert.match(res.headers.get('content-type'), /text\/html/);
     const body = await res.text();
-    for (const id of ['transaction-form', 'form-error', 'balance', 'transactions', '/app.js']) {
+    for (const id of ['transaction-form', 'form-error', 'balance', 'transactions', '/app.js', 'report-month', 'id="report"']) {
       assert.ok(body.includes(id), id);
     }
   } finally {

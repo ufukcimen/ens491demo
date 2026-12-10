@@ -35,6 +35,18 @@
     </thead>
     <tbody id="transactions"></tbody>
   </table>
+  <section>
+    <h2>Aylık Rapor</h2>
+    <label>Ay <input type="month" id="report-month"></label>
+    <div id="report">
+      <p id="report-error" role="alert"></p>
+      <p>Gelir: <strong id="report-income"></strong></p>
+      <p>Gider: <strong id="report-expense"></strong></p>
+      <p>Bakiye: <strong id="report-balance"></strong></p>
+      <p id="report-empty"></p>
+      <ul id="report-categories"></ul>
+    </div>
+  </section>
   <script type="module" src="/app.js"></script>
 </body>
 </html>
