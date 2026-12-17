@@ -7,6 +7,16 @@
 #
 # Input: one process id per line. Output: "ready", then "added" or "failed" for each id.
 $ErrorActionPreference = 'Stop'
+
+# The compiler behind Add-Type works in the temporary folder and fails when its path has letters outside
+# the system's code page, as with a user name like "Ufuk Calisma" spelled in Turkish. Use a private plain one then.
+$plain = $null
+if ([IO.Path]::GetTempPath() -match '[^\x20-\x7e]') {
+  $plain = Join-Path $env:SystemRoot ('Temp\aidp-' + [Guid]::NewGuid().ToString('N'))
+  [void][IO.Directory]::CreateDirectory($plain)
+  $env:TEMP = $plain
+  $env:TMP = $plain
+}
 Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
@@ -40,6 +50,7 @@ public static class AidpJob {
   }
 }
 '@
+if ($plain) { try { [IO.Directory]::Delete($plain, $true) } catch { } }
 if (-not [AidpJob]::Open()) { exit 1 }
 [Console]::Out.WriteLine('ready')
 while ($null -ne ($line = [Console]::In.ReadLine())) {

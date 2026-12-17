@@ -18,7 +18,7 @@ import { exec, resolveExecutable } from './exec.ts';
 import { createRedactor } from './redact.ts';
 import { isProcessAlive, writeJsonAtomic } from './fs.ts';
 import { samePath } from './paths.ts';
-import { assignEnv, envValue, isWindows, systemProgram, tempDirEnv, unwrapBatch, windowsPowerShell } from './windows.ts';
+import { assignEnv, envValue, isWindows, openProcessContainer, systemProgram, tempDirEnv, unwrapBatch, windowsPowerShell } from './windows.ts';
 
 const write = (file: string, text: string) => {
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -167,6 +167,17 @@ describe.runIf(isWindows)('starting and stopping programs on Windows', () => {
     controller.abort();
     expect(await run).toMatchObject({ cancelled: true, code: null });
     expect(await until(() => !isProcessAlive(pid), 3000)).toBe(true);
+  });
+
+  it('can keep programs together for a user whose name has letters outside ASCII', async () => {
+    const before = { TEMP: process.env.TEMP, TMP: process.env.TMP };
+    const dir = path.join(tempDir(), 'Ufuk Çalışma ğüşıİ');
+    fs.mkdirSync(dir);
+    Object.assign(process.env, { TEMP: dir, TMP: dir });
+    const container = await openProcessContainer();
+    Object.assign(process.env, before);
+    expect(container).not.toBeNull();
+    container!.close();
   });
 
   it('cancelling a coding tool also stops what it left running in the background of Git Bash', async () => {

@@ -86,6 +86,7 @@ jobs:
         shell: bash
         run: |
           cat > engine/src/ci-real-tools.ts <<'EOT'
+          import { execFileSync } from 'node:child_process';
           import fs from 'node:fs';
           import os from 'node:os';
           import path from 'node:path';
@@ -97,6 +98,7 @@ jobs:
           for (const tool of ['claude', 'codex'] as const) {
             const { env } = await childEnvFor(tool, { settings: getSettings(app), config: app.config, secrets: app.secrets, env: app.env });
             const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'real tool '));
+            execFileSync('git', ['init', '--quiet'], { cwd });
             const log = (n: string) => path.join(cwd, 'logs', n);
             const r = await createRunnerRegistry({ config: app.config, env: app.env }).get(tool).runTask({
               taskId: 'T-01', task: { title: 't', filesToCreate: [], filesToModify: [] }, prompt: 'Say hello.', cwd, model: 'default', env,
