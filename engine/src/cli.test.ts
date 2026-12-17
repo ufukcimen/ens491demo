@@ -5,6 +5,7 @@ import { runCli, type CliIo } from './cli.ts';
 import { MemorySecretStore } from './secrets.ts';
 import { REPO_ROOT, tempDir } from './testing/fixtures.ts';
 import { testConfig, testEnv } from './testing/harness.ts';
+import { exec } from './util/exec.ts';
 
 function setup() {
   const app = createApp({ homeDir: tempDir('aidp-cli-home-'), env: testEnv(), config: testConfig(), secrets: new MemorySecretStore() });
@@ -33,6 +34,13 @@ function setup() {
 }
 
 describe('command line', () => {
+  it('starts as a program of its own and prints everything before it ends', async () => {
+    const r = await exec(process.execPath, [path.join(REPO_ROOT, 'bin', 'aidp.mjs'), '--help'], { env: { ...process.env, AIDP_HOME: tempDir('aidp-cli-home-') } });
+    expect(r, r.stderr).toMatchObject({ code: 0 });
+    expect(r.stdout).toContain('AI Delivery Platform - command line');
+    expect(r.stdout).toContain('Global options:');
+  });
+
   it('drives the whole flow in practice mode: init, plan, approve, run, review, merge, sync', async () => {
     const { run, questions } = setup();
     expect((await run('settings', 'set', 'practiceMode', 'true')).code).toBe(0);

@@ -169,8 +169,8 @@ export function exec(command: string, args: string[], options: ExecOptions = {})
       finish({ spawnError: err.message, spawnErrorCode: err.code ?? null });
     });
     child.on('close', (code, signal) => {
-      // Windows reports a stopped program as "exit code 1"; say what happened, as the other systems do.
-      if (isWindows && (timedOut || cancelled) && code !== 0) finish({ code: null, signal: signal ?? 'SIGTERM' });
+      // Windows gives a stopped program some exit code, even 0; say what happened, as the other systems do.
+      if (isWindows && (timedOut || cancelled)) finish({ code: null, signal: signal ?? 'SIGTERM' });
       else finish({ code, signal });
     });
 

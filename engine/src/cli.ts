@@ -8,6 +8,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import readline from 'node:readline';
 import { parseArgs } from 'node:util';
 import { createApp, getSettings, githubFor, openEngine, readProjectFiles, runDoctor, updateSettings, type App } from './app.ts';
@@ -653,10 +654,11 @@ function terminalIo(): CliIo {
   };
 }
 
-const invokedDirectly = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname);
+const invokedDirectly = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (invokedDirectly) {
   runCli(process.argv.slice(2), terminalIo()).then(
-    (code) => process.exit(code),
+    // Output to another program may still be on its way; exit only after it was handed over.
+    (code) => process.stdout.write('', () => process.exit(code)),
     (e) => {
       process.stderr.write(`${errorMessage(e)}\n`);
       process.exit(1);

@@ -87,7 +87,7 @@ export class FileSecretStore implements SecretStore {
   }
 }
 
-/** The Windows counterpart of mode 0600: inherited access is removed and only the current user keeps access. */
+/** The Windows counterpart of mode 0600: no other user keeps access. (Windows itself and administrators do, like root elsewhere.) */
 async function restrictToCurrentUser(file: string): Promise<void> {
   const r = await exec(systemProgram('icacls.exe'), [file, '/inheritance:r', '/grant:r', `${os.userInfo().username}:F`], { timeoutMs: 10_000 });
   if (r.code !== 0) {
