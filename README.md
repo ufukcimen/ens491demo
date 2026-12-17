@@ -16,7 +16,7 @@ Two ways of working share one engine and one state: **Guided** (plain language, 
 
 ## 1. Install
 
-Requirements: **Node.js 20.11 or newer** (developed on 22) and **Git 2.38 or newer**. macOS and Linux are supported; Windows is untested (see Known limitations).
+Requirements: **Node.js 20.11 or newer** (developed on 22) and **Git 2.38 or newer**. macOS, Linux and Windows 10/11 are supported. On Windows use [Git for Windows](https://git-scm.com/downloads/win) with its default options: the coding agent runs its commands in the Git Bash that comes with it. The Windows version is tested automatically, but has not been used on a real desktop computer yet (see Known limitations).
 
 ```bash
 npm install
@@ -35,8 +35,8 @@ Other entry points:
 | Command | What it does |
 | --- | --- |
 | `npm run server -- --no-open` | Start the app without rebuilding the UI or opening a browser (`--port 4400`, `--home <dir>` also work) |
-| `npm run dev` | API server plus Vite dev server with hot reload at <http://127.0.0.1:5173> |
-| `npm run aidp -- <command>` or `node bin/aidp.mjs <command>` | The command line (see section 6) |
+| `npm run dev` | API server plus Vite dev server with hot reload at <http://127.0.0.1:5173>. On Windows run `npm run server -- --no-open` and `npm run web:dev` in two terminals instead. |
+| `npm run aidp -- <command>` or `node bin/aidp.mjs <command>` | The command line (see section 6). In Windows PowerShell use the second form; PowerShell swallows the `--`. |
 | `npm test` | All automated tests |
 | `npm run typecheck` | TypeScript checks for engine, server and UI |
 | `npm run schemas` | Regenerate `schemas/*.schema.json` from `engine/src/schemas.ts` |
@@ -56,7 +56,7 @@ Everything is configured on the **Setup** and **Settings** screens (or with `aid
 | --- | --- |
 | Settings, projects, plans, execution state, logs | `~/.ai-delivery/` (override with `AIDP_HOME` or `--home`) |
 | Local copies of target projects and task worktrees | `~/ai-delivery-workspace/<project>/repo` and `.../worktrees/<task>` (setting `workspaceDir`) |
-| GitHub token and API keys | macOS Keychain, or the Linux desktop keyring (`secret-tool`), otherwise `~/.ai-delivery/secrets.json` with owner-only permissions. Set `AIDP_SECRET_STORE=file` to force the file. |
+| GitHub token and API keys | macOS Keychain, the Linux desktop keyring (`secret-tool`), or on Windows `~/.ai-delivery/secrets.dpapi.json`, encrypted by Windows for your account; otherwise `~/.ai-delivery/secrets.json` with owner-only permissions. Set `AIDP_SECRET_STORE=file` to force the file. |
 
 Secrets are never written to settings, state files, logs, prompts or pull requests, are never shown again after entry, and the GitHub token is never passed to a coding agent.
 
@@ -214,6 +214,8 @@ All tests run without live coding tools, live model calls or a real GitHub repos
 | "The host reports pull request … as merged, but the merge is not visible" | The app confirms every merge in the local repository after a fetch. Press *Sync* again; if it stays, check that the pull request was merged into the project's main branch. |
 | A task says it was interrupted | The app stopped while it ran. Nothing was marked done. Choose *Try again* or clean up. |
 | "Another process is changing this project's state" | The CLI and the app wrote at the same moment; retry. A lock left by a crashed process is replaced automatically. |
+| Windows: "could not delete … because another program is using it" | Close editors, terminals and Explorer windows that are open in that task folder, then clean up again. |
+| Windows: "Windows protected your PC" when opening `start-app.bat` | Windows shows this for files downloaded from the internet. Choose *More info* and *Run anyway*, or run `npm start` in a terminal. |
 | macOS asks for keychain access | The app stores credentials through `/usr/bin/security`. Choose *Always allow*, or start with `AIDP_SECRET_STORE=file`. |
 
 ## 9. Safety
@@ -225,7 +227,7 @@ All tests run without live coding tools, live model calls or a real GitHub repos
 
 ## 10. Known limitations
 
-- **Windows is untested.** Process handling and the Git credential helper script assume a POSIX shell.
+- **Windows has only been tested on GitHub's Windows machines** (Windows Server): the whole test suite, also under a user folder with spaces and Turkish letters, starting the app with `start-app.bat`, and installing and starting the real coding tools. Not tested there, because it needs a person: signing in, and a real coding run (for Codex CLI this includes its own Windows sandbox). [docs/windows-checklist.md](docs/windows-checklist.md) lists what to try on a real computer.
 - Failure classification between "tests" and "lint/type" is a heuristic on the check output.
 - For Codex CLI, token and cost budgets are checked after a turn reports usage, not continuously; the turn limit counts tool steps.
 - Cost estimates use working assumptions until the app has recorded real usage; subscription usage limits are not measured.
