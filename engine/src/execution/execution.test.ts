@@ -737,6 +737,25 @@ describe('credentials and billing during a run', () => {
     expect(record).toMatchObject({ tool: 'mock', billingMode: 'none', status: 'AWAITING_REVIEW' });
   });
 
+  it('fails the task with the tool\'s own reason when the login has expired, even though the tool exits cleanly', async () => {
+    const bin = tempDir('aidp-bin-');
+    fakeExecutable(
+      bin,
+      'claude',
+      [
+        'case "$1" in --version) echo "2.1.0 (Claude Code)"; exit 0;; auth) echo \'{"loggedIn":true,"authMethod":"claude.ai"}\'; exit 0;; --help) echo usage; exit 0;; esac',
+        'cat > /dev/null',
+        `echo '{"type":"result","subtype":"success","is_error":true,"result":"Failed to authenticate: this login reached its time limit. Run claude auth login to sign in again","num_turns":1,"total_cost_usd":0,"usage":{"input_tokens":0,"output_tokens":0}}'`,
+      ].join('\n'),
+    );
+    const p = await createTestProject({ host: 'github', env: { PATH: `${bin}:${process.env.PATH}` }, settings: { codingTool: 'claude' } });
+    const record = await (await startTask(p.ctx, 'T-01', 'ai')).done;
+    expect(record.status).toBe('FAILED');
+    expect(record.failure).toMatchObject({ kind: 'agent_failed' });
+    expect(record.failure!.message).toContain('Failed to authenticate');
+    expect(record.pr).toBeNull();
+  });
+
   it('refuses to start when the selected tool is not installed', async () => {
     const p = await createTestProject({ host: 'github', env: { PATH: '/usr/bin:/bin' }, settings: { codingTool: 'codex' } });
     expect(await errorCode(() => startTask(p.ctx, 'T-01', 'ai'))).toBe('TOOL_NOT_READY');

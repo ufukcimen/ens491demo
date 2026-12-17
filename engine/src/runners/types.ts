@@ -43,6 +43,8 @@ export interface TaskRunResult {
   /** The agent's own closing report. Information for the reviewer only; never decides success. */
   finalMessage: string | null;
   errorMessage: string | null;
+  /** The tool itself said the run failed (for example an expired login), whatever its exit code was. */
+  toolReportedFailure?: boolean;
 }
 
 export interface TextRunRequest {

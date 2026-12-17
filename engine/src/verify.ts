@@ -144,6 +144,10 @@ export async function verifyTask(input: VerifyInput): Promise<VerificationResult
       if (a.exitCode !== 0) {
         return fail('agent_exit', `The coding agent exited with ${a.exitCode === null ? `signal ${a.signal}` : `code ${a.exitCode}`}${a.errorMessage ? `: ${a.errorMessage}` : '.'}`, 'agent_failed');
       }
+      // A clean exit code is not enough when the tool itself says the run failed.
+      if (a.toolReportedFailure) {
+        return fail('agent_exit', `The coding tool reported that the run failed: ${a.errorMessage ?? 'no reason given'}`, 'agent_failed');
+      }
       pass('agent_exit', 'The coding agent exited normally.');
     }
 

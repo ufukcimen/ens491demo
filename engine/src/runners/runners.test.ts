@@ -113,6 +113,16 @@ describe('Claude Code runner', () => {
     expect((await new ClaudeRunner(config, exe2).runTask(request())).limitHit).toBe('budget');
   });
 
+  it('reports a failure the tool announces with a clean exit code, such as an expired login', async () => {
+    const bin = tempDir('aidp-bin-');
+    const exe = fakeExecutable(bin, 'claude', `cat > /dev/null; echo '{"type":"result","subtype":"success","is_error":true,"result":"Failed to authenticate: this login reached its time limit. Run claude auth login to sign in again","num_turns":1,"total_cost_usd":0,"usage":{"input_tokens":0,"output_tokens":0}}'`);
+    const result = await new ClaudeRunner(config, exe).runTask(request());
+    expect(result.exitCode).toBe(0);
+    expect(result.toolReportedFailure).toBe(true);
+    expect(result.errorMessage).toContain('Failed to authenticate');
+    expect(result.errorMessage).not.toContain('reported: success');
+  });
+
   it('stops the run when the token budget is exceeded', async () => {
     const bin = tempDir('aidp-bin-');
     const exe = fakeExecutable(bin, 'claude', `cat > /dev/null; echo '{"type":"assistant","message":{"id":"m1","content":[],"usage":{"input_tokens":5000,"output_tokens":900}}}'; sleep 20`);

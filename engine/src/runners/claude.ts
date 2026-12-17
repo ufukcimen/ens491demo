@@ -97,6 +97,7 @@ export class ClaudeRunner implements CodingRunner {
     let finalMessage: string | null = null;
     let errorMessage: string | null = null;
     let limitHit: TaskRunResult['limitHit'] = null;
+    let toolReportedFailure = false;
     let resultUsage: Usage | null = null;
     const perMessage = new Map<string, ClaudeUsage>();
     const runningTotal = () => {
@@ -140,7 +141,14 @@ export class ClaudeRunner implements CodingRunner {
           if (ev.subtype === 'error_max_turns') limitHit = 'turns';
           else if (ev.subtype === 'error_max_budget_usd') limitHit = 'budget';
           if (ev.is_error || (ev.subtype && ev.subtype !== 'success')) {
-            errorMessage = Array.isArray(ev.errors) && ev.errors.length ? ev.errors.join('; ') : `Claude Code reported: ${ev.subtype ?? 'error'}`;
+            // Some failures (an expired login, for instance) arrive as subtype "success" with is_error set and the reason as the result text.
+            toolReportedFailure = true;
+            errorMessage =
+              Array.isArray(ev.errors) && ev.errors.length
+                ? ev.errors.join('; ')
+                : ev.is_error && typeof ev.result === 'string' && ev.result.trim()
+                  ? truncate(ev.result, 500)
+                  : `Claude Code reported: ${ev.subtype ?? 'error'}`;
           }
           resultUsage = toUsage(ev.usage as ClaudeUsage, typeof ev.total_cost_usd === 'number' ? ev.total_cost_usd : null, typeof ev.num_turns === 'number' ? ev.num_turns : null);
           return `[result] ${ev.subtype ?? ''} turns=${ev.num_turns ?? '?'} cost=${ev.total_cost_usd ?? '?'}`;
@@ -164,6 +172,7 @@ export class ClaudeRunner implements CodingRunner {
       limitHit,
       spawnError: result.spawnError,
       usage,
+      toolReportedFailure,
       finalMessage,
       errorMessage: errorMessage ?? (result.spawnError ? `Could not start Claude Code: ${result.spawnError}` : null),
     };
