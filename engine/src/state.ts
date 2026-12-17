@@ -11,7 +11,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { UserError } from './errors.ts';
 import type { ExecutionState, StoredStatus, TaskRecord } from './types.ts';
-import { ensureDir, isProcessAlive, readJsonIfExists, sleepSync, writeJsonAtomic } from './util/fs.ts';
+import { ensureDir, isLockError, isProcessAlive, readJsonIfExists, retryWhileLocked, sleepSync, writeJsonAtomic } from './util/fs.ts';
+import { isWindows } from './util/windows.ts';
 
 export function emptyState(projectId: string, now: Date = new Date()): ExecutionState {
   return {
@@ -143,17 +144,19 @@ export class StateStore {
         this.lockDepth = 1;
         return;
       } catch (e) {
-        if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e;
+        // Windows answers "access denied" instead of "exists" while the previous holder's file is still being deleted.
+        const beingDeleted = isWindows && isLockError(e);
+        if ((e as NodeJS.ErrnoException).code !== 'EEXIST' && !(beingDeleted && Date.now() <= deadline)) throw e;
       }
       const holder = this.lockHolder();
       if (holder !== null && holder !== process.pid && !isProcessAlive(holder)) {
         // The process that held the lock is gone: the lock is stale.
         try {
-          fs.unlinkSync(this.lockFile);
+          retryWhileLocked(() => fs.unlinkSync(this.lockFile));
         } catch {
           /* someone else removed it first */
         }
-        continue;
+        if (Date.now() <= deadline) continue;
       }
       if (Date.now() > deadline) {
         throw new UserError(
@@ -169,7 +172,7 @@ export class StateStore {
     this.lockDepth--;
     if (this.lockDepth > 0) return;
     try {
-      fs.unlinkSync(this.lockFile);
+      retryWhileLocked(() => fs.unlinkSync(this.lockFile));
     } catch {
       /* nothing to release */
     }

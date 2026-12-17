@@ -31,3 +31,51 @@ jobs:
       - run: npm run typecheck
       - run: npm run web:build
       - run: npm test
+      # A Windows user name often contains spaces and letters outside ASCII, and every path then does too.
+      - name: npm test in a folder with spaces and Turkish letters
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'Ufuk Çalışma ğüşıİ'
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          $env:TEMP = $dir; $env:TMP = $dir
+          npm test
+          exit $LASTEXITCODE
+
+  windows-app:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # What a user does: double-click start-app.bat in a fresh copy.
+      - name: Start the app with start-app.bat
+        shell: pwsh
+        run: |
+          $p = Start-Process cmd -ArgumentList '/c', 'start-app.bat' -PassThru -RedirectStandardOutput out.txt -RedirectStandardError err.txt
+          $ok = $false
+          foreach ($i in 1..150) {
+            Start-Sleep 2
+            try { $r = Invoke-WebRequest http://127.0.0.1:4317 -TimeoutSec 5; if ($r.StatusCode -eq 200 -and $r.Content -match '<div id="root"') { $ok = $true; break } } catch { }
+          }
+          Get-Content out.txt, err.txt
+          taskkill /PID $p.Id /T /F | Out-Null
+          if (-not $ok) { exit 1 }
+          exit 0
+      # The app's own installer with the real tools; nobody is signed in here, so "not signed in" is the expected state.
+      - name: Install the real Claude Code and Codex CLI through the app
+        shell: pwsh
+        run: |
+          npm run --silent aidp -- install-tool claude --yes
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          npm run --silent aidp -- install-tool codex --yes
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $report = npm run --silent aidp -- doctor --json | Out-String | ConvertFrom-Json
+          $report.tools | Format-List id, state, version, path, detail, missingFlags
+          foreach ($id in 'claude', 'codex') {
+            $t = $report.tools | Where-Object id -eq $id
+            if ($t.state -ne 'not_logged_in' -or $t.missingFlags.Count -ne 0) { Write-Error "$id is not recognised correctly"; exit 1 }
+          }
+          exit 0

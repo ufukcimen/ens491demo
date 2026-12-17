@@ -16,9 +16,10 @@ import { buildChildEnv } from '../billing.ts';
 import { UserError } from '../errors.ts';
 import { fastForwardLocalCopy, fetchOrigin } from '../git.ts';
 import { splitCommand } from '../util/command.ts';
-import { exec, resolveExecutable } from '../util/exec.ts';
+import { exec, resolveExecutable, spawnTarget } from '../util/exec.ts';
 import { ensureDir, tailFile } from '../util/fs.ts';
 import { redactTokens } from '../util/redact.ts';
+import { isWindows, killProcessTree } from '../util/windows.ts';
 import { missingScript } from '../verify.ts';
 import { gitAuth, gitContext, type EngineContext } from './context.ts';
 
@@ -38,8 +39,7 @@ let exitHookInstalled = false;
 function stopChild(child: ChildProcess): void {
   if (child.exitCode !== null || !child.pid) return;
   try {
-    if (process.platform === 'win32') child.kill('SIGTERM');
-    else process.kill(-child.pid, 'SIGTERM');
+    killProcessTree(child.pid);
   } catch {
     /* already gone */
   }
@@ -131,7 +131,16 @@ export async function launchProject(ctx: EngineContext, options: { readyTimeoutM
   if (!exe) throw new UserError('NO_START_COMMAND', `"${argv[0]}" was not found on this computer.`);
 
   const out = fs.openSync(logPath, 'a');
-  const child = spawn(exe, argv.slice(1), { cwd: repo, env, shell: false, detached: process.platform !== 'win32', stdio: ['ignore', out, out], windowsHide: true });
+  const target = spawnTarget(exe, argv.slice(1), env);
+  const child = spawn(target.command, target.args, {
+    cwd: repo,
+    env,
+    shell: false,
+    detached: !isWindows,
+    stdio: ['ignore', out, out],
+    windowsHide: true,
+    windowsVerbatimArguments: target.windowsVerbatimArguments,
+  });
   fs.closeSync(out);
   if (!exitHookInstalled) {
     exitHookInstalled = true;
@@ -184,7 +193,7 @@ export async function stopProjectApp(projectId: string): Promise<boolean> {
     if (entry.child.exitCode !== null) return resolve();
     const timer = setTimeout(() => {
       try {
-        if (entry.child.pid) process.kill(process.platform === 'win32' ? entry.child.pid : -entry.child.pid, 'SIGKILL');
+        if (entry.child.pid) killProcessTree(entry.child.pid, 'SIGKILL');
       } catch {
         /* gone */
       }

@@ -7,7 +7,7 @@ import { computeTaskViews } from '../plan/readiness.ts';
 import { MemorySecretStore } from '../secrets.ts';
 import { newTaskRecord } from '../state.ts';
 import { smallSprintPlan, smallTaskPlan, task, tempDir } from '../testing/fixtures.ts';
-import { createTestProject, fakeExecutable, type TestProject } from '../testing/harness.ts';
+import { createTestProject, fakeExecutable, systemPath, type TestProject } from '../testing/harness.ts';
 import type { TaskStatus } from '../types.ts';
 import { limitsOf } from './context.ts';
 import { reconcile } from './recover.ts';
@@ -668,7 +668,7 @@ describe('credentials and billing during a run', () => {
     const p = await createTestProject({
       host: 'github',
       secrets,
-      env: { PATH: `${bin}:${process.env.PATH}`, ANTHROPIC_API_KEY: STRAY, GH_TOKEN: GH, GITHUB_TOKEN: GH },
+      env: { PATH: `${bin}${path.delimiter}${process.env.PATH}`, ANTHROPIC_API_KEY: STRAY, GH_TOKEN: GH, GITHUB_TOKEN: GH },
       settings: { codingTool: 'claude', billing: { claude: billing, codex: 'subscription' } },
     });
     return { p, dump };
@@ -748,7 +748,7 @@ describe('credentials and billing during a run', () => {
         `echo '{"type":"result","subtype":"success","is_error":true,"result":"Failed to authenticate: this login reached its time limit. Run claude auth login to sign in again","num_turns":1,"total_cost_usd":0,"usage":{"input_tokens":0,"output_tokens":0}}'`,
       ].join('\n'),
     );
-    const p = await createTestProject({ host: 'github', env: { PATH: `${bin}:${process.env.PATH}` }, settings: { codingTool: 'claude' } });
+    const p = await createTestProject({ host: 'github', env: { PATH: `${bin}${path.delimiter}${process.env.PATH}` }, settings: { codingTool: 'claude' } });
     const record = await (await startTask(p.ctx, 'T-01', 'ai')).done;
     expect(record.status).toBe('FAILED');
     expect(record.failure).toMatchObject({ kind: 'agent_failed' });
@@ -757,7 +757,7 @@ describe('credentials and billing during a run', () => {
   });
 
   it('refuses to start when the selected tool is not installed', async () => {
-    const p = await createTestProject({ host: 'github', env: { PATH: '/usr/bin:/bin' }, settings: { codingTool: 'codex' } });
+    const p = await createTestProject({ host: 'github', env: { PATH: systemPath() }, settings: { codingTool: 'codex' } });
     expect(await errorCode(() => startTask(p.ctx, 'T-01', 'ai'))).toBe('TOOL_NOT_READY');
   });
 });

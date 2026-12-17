@@ -1,6 +1,42 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { isWindows } from './windows.ts';
+
+/**
+ * On Windows a file that another program has open (a virus scanner, the
+ * search index, the app next to the CLI) cannot be replaced or deleted at
+ * that moment. Such a refusal passes within milliseconds, so the operation is
+ * repeated for up to about two seconds. Elsewhere it runs exactly once.
+ */
+export function retryWhileLocked<T>(fn: () => T): T {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return fn();
+    } catch (e) {
+      if (!isWindows || attempt >= 12 || !isLockError(e)) throw e;
+      sleepSync(Math.min(250, 10 * 2 ** attempt));
+    }
+  }
+}
+
+export function isLockError(e: unknown): boolean {
+  return ['EPERM', 'EACCES', 'EBUSY'].includes((e as NodeJS.ErrnoException).code ?? '');
+}
+
+/** Deletes a folder with everything in it; a missing folder is fine. */
+export function removeTree(dir: string): void {
+  fs.rmSync(dir, { recursive: true, force: true, ...(isWindows ? { maxRetries: 10, retryDelay: 100 } : {}) });
+}
+
+/** Deletes a temporary folder of our own. Leftovers are harmless, so a failure never hides the result of the work. */
+export function removeScratch(dir: string): void {
+  try {
+    removeTree(dir);
+  } catch {
+    /* the system clears its temporary folder */
+  }
+}
 
 export function ensureDir(dir: string): void {
   fs.mkdirSync(dir, { recursive: true });
@@ -9,7 +45,7 @@ export function ensureDir(dir: string): void {
 export function readJsonIfExists<T = unknown>(file: string): T | null {
   let text: string;
   try {
-    text = fs.readFileSync(file, 'utf8');
+    text = retryWhileLocked(() => fs.readFileSync(file, 'utf8'));
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code === 'ENOENT') return null;
     throw e;
@@ -18,7 +54,7 @@ export function readJsonIfExists<T = unknown>(file: string): T | null {
 }
 
 export function readJson<T = unknown>(file: string): T {
-  return JSON.parse(fs.readFileSync(file, 'utf8')) as T;
+  return JSON.parse(retryWhileLocked(() => fs.readFileSync(file, 'utf8'))) as T;
 }
 
 /**
@@ -35,7 +71,12 @@ export function writeFileAtomic(file: string, content: string, mode?: number): v
   } finally {
     fs.closeSync(fd);
   }
-  fs.renameSync(tmp, file);
+  try {
+    retryWhileLocked(() => fs.renameSync(tmp, file));
+  } catch (e) {
+    fs.rmSync(tmp, { force: true });
+    throw e;
+  }
   if (mode !== undefined) {
     try {
       fs.chmodSync(file, mode);

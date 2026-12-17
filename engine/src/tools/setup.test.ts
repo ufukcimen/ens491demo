@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildChildEnv, estimateCosts } from '../billing.ts';
@@ -6,8 +7,10 @@ import { UserError } from '../errors.ts';
 import { FileSecretStore, MemorySecretStore, normaliseSecret } from '../secrets.ts';
 import { defaultSettings, loadSettings, saveSettings, setSettingByPath } from '../settings.ts';
 import { tempDir } from '../testing/fixtures.ts';
-import { fakeExecutable, testConfig, testEnv } from '../testing/harness.ts';
+import { fakeExecutable, systemPath, testConfig, testEnv } from '../testing/harness.ts';
+import { exec } from '../util/exec.ts';
 import { createRedactor } from '../util/redact.ts';
+import { isWindows } from '../util/windows.ts';
 import { detectCodingTool, doctor } from './detect.ts';
 import { installPlan, installTool } from './install.ts';
 import { runLogin } from './login.ts';
@@ -16,7 +19,7 @@ function setup(extraEnv: Record<string, string> = {}) {
   const bin = tempDir('aidp-bin-');
   const config = testConfig();
   // Only the fake bin folder plus the system shell are on PATH.
-  const env = { ...testEnv(), PATH: `${bin}:/usr/bin:/bin`, ...extraEnv };
+  const env = { ...testEnv(), PATH: systemPath(bin), ...extraEnv };
   const settings = defaultSettings(config);
   const secrets = new MemorySecretStore();
   return { bin, config, env, settings, secrets, ctx: { config, env, settings, secrets } };
@@ -31,10 +34,10 @@ describe('tool detection', () => {
 
   it('reports installed but not logged in', async () => {
     const s = setup();
-    fakeExecutable(s.bin, 'claude', 'case "$1" in --version) echo "2.1.0 (Claude Code)";; auth) echo \'{"authMethod":"none"}\'; exit 1;; *) exit 0;; esac');
+    const exe = fakeExecutable(s.bin, 'claude', 'case "$1" in --version) echo "2.1.0 (Claude Code)";; auth) echo \'{"authMethod":"none"}\'; exit 1;; *) exit 0;; esac');
     const status = await detectCodingTool('claude', s.ctx);
     expect(status).toMatchObject({ state: 'not_logged_in', version: '2.1.0 (Claude Code)' });
-    expect(status.path).toBe(path.join(s.bin, 'claude'));
+    expect(status.path).toBe(exe);
   });
 
   it('reports ready when logged in with a subscription', async () => {
@@ -95,9 +98,10 @@ describe('tool installation', () => {
 
   it('installs after confirmation, streams output and verifies the version', async () => {
     const s = setup();
-    const target = path.join(s.bin, 'claude');
+    const target = path.join(s.bin, isWindows ? 'claude.cmd' : 'claude');
+    const content = isWindows ? '@echo 9.9.9 (Claude Code)\\r\\n' : '#!/bin/sh\\necho "9.9.9 (Claude Code)"\\n';
     s.config.tools.tools.claude.install = [
-      { id: 'test', platforms: [process.platform], shell: `echo "downloading..."; printf '#!/bin/sh\\necho "9.9.9 (Claude Code)"\\n' > "${target}"; chmod +x "${target}"` },
+      { id: 'test', platforms: [process.platform], shell: `echo "downloading..."; printf '${content}' > "${target}"; chmod +x "${target}"` },
     ];
     let output = '';
     const result = await installTool('claude', { ...s.ctx, confirmed: true, onOutput: (c) => (output += c) });
@@ -211,7 +215,14 @@ describe('secrets', () => {
     const store = new FileSecretStore(home);
     await store.set('github-token', 'ghp_abcdefghijklmnopqrstuvwxyz012345');
     expect(await store.get('github-token')).toBe('ghp_abcdefghijklmnopqrstuvwxyz012345');
-    expect(fs.statSync(store.file).mode & 0o777).toBe(0o600);
+    if (isWindows) {
+      // One line per account that has access: only the current user.
+      const acl = await exec('icacls', [store.file]);
+      expect(acl.stdout.match(/:\(/g)).toHaveLength(1);
+      expect(acl.stdout.toLowerCase()).toContain(`${os.userInfo().username.toLowerCase()}:(f)`);
+    } else {
+      expect(fs.statSync(store.file).mode & 0o777).toBe(0o600);
+    }
     await store.delete('github-token');
     expect(fs.existsSync(store.file)).toBe(false);
   });

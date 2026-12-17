@@ -11,6 +11,7 @@ import { UserError } from './errors.ts';
 import type { SecretName, SecretStore } from './secrets.ts';
 import type { Settings } from './settings.ts';
 import type { BillingMode, ExecutionState, ToolId, Usage } from './types.ts';
+import { assignEnv, isWindows } from './util/windows.ts';
 
 export function apiKeySecretName(config: PlatformConfig, tool: ToolId): SecretName {
   return providerOf(config, tool) === 'anthropic' ? 'anthropic-api-key' : 'openai-api-key';
@@ -48,9 +49,11 @@ export function buildChildEnv(input: ChildEnvInput): NodeJS.ProcessEnv {
       if (input.billingMode === 'subscription') for (const name of tool.keepEnv ?? []) keep.add(name);
     }
   }
-  for (const name of Object.keys(env)) {
+  for (const key of Object.keys(env)) {
+    // Windows does not distinguish upper and lower case here: `github_token` reaches a program as GITHUB_TOKEN.
+    const name = isWindows ? key.toUpperCase() : key;
     if (keep.has(name)) continue;
-    if (remove.has(name) || prefixes.some((p) => name.startsWith(p))) delete env[name];
+    if (remove.has(name) || prefixes.some((p) => name.startsWith(p))) delete env[key];
   }
   if (input.billingMode === 'api') {
     if (!input.tool) throw new Error('API billing needs a tool');
@@ -61,9 +64,9 @@ export function buildChildEnv(input: ChildEnvInput): NodeJS.ProcessEnv {
         `API billing is selected for ${config.tools.tools[input.tool].displayName}, but no API key is stored. Add one in Settings or switch to subscription billing.`,
       );
     }
-    env[keyVar] = input.apiKey;
+    assignEnv(env, { [keyVar]: input.apiKey });
   }
-  Object.assign(env, input.extra ?? {});
+  assignEnv(env, input.extra ?? {});
   return env;
 }
 

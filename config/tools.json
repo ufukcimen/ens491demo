@@ -5,7 +5,10 @@
     "~/.local/bin",
     "~/.claude/local",
     "/opt/homebrew/bin",
-    "/usr/local/bin"
+    "/usr/local/bin",
+    "~/AppData/Local/Microsoft/WinGet/Links",
+    "~/AppData/Roaming/npm",
+    "C:/Program Files/GitHub CLI"
   ],
   "githubTokenEnv": [
     "GH_TOKEN",
@@ -89,7 +92,10 @@
             "--id",
             "GitHub.cli",
             "--source",
-            "winget"
+            "winget",
+            "--accept-package-agreements",
+            "--accept-source-agreements",
+            "--disable-interactivity"
           ]
         }
       ],
@@ -165,7 +171,13 @@
           "argv": [
             "winget",
             "install",
-            "Anthropic.ClaudeCode"
+            "--id",
+            "Anthropic.ClaudeCode",
+            "--source",
+            "winget",
+            "--accept-package-agreements",
+            "--accept-source-agreements",
+            "--disable-interactivity"
           ]
         }
       ],

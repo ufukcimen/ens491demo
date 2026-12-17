@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import { currentBranch, workingTreeChanges } from '../git.ts';
 import type { TaskRecord } from '../types.ts';
 import { isProcessAlive } from '../util/fs.ts';
+import { killProcessTree } from '../util/windows.ts';
 import { gitContext, type EngineContext } from './context.ts';
 import { isActiveHere } from './run.ts';
 
@@ -28,7 +29,7 @@ export async function reconcile(ctx: EngineContext): Promise<RecoveryReport> {
     // An agent that outlived its supervisor is stopped: nobody is checking its work.
     if (record.agentPid && isProcessAlive(record.agentPid)) {
       try {
-        process.kill(process.platform === 'win32' ? record.agentPid : -record.agentPid, 'SIGTERM');
+        killProcessTree(record.agentPid);
         findings.push('The coding agent was still running without supervision and was stopped.');
       } catch {
         findings.push(`The coding agent (process ${record.agentPid}) may still be running; check it manually.`);

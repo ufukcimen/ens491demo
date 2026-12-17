@@ -29,7 +29,7 @@ import {
 import type { RawSprintPlan, RawTaskPlan, RequirementsDoc } from '../schemas.ts';
 import { StateStore } from '../state.ts';
 import type { ModelRole, ValidationIssue } from '../types.ts';
-import { ensureDir, readJsonIfExists, writeFileAtomic, writeJsonAtomic } from '../util/fs.ts';
+import { ensureDir, readJsonIfExists, removeTree, retryWhileLocked, writeFileAtomic, writeJsonAtomic } from '../util/fs.ts';
 import { runPlanningAgent } from './planner.ts';
 import { buildOverview } from './project.ts';
 import type { StepOptions } from './steps.ts';
@@ -279,12 +279,12 @@ export function approveChanges(app: App, options: StepOptions = {}): { round: nu
   }
   writeProjectConfig(app.homeDir, { ...base.project, stage: 'approved' });
   const p = changePaths(app, id);
-  fs.renameSync(p.dir, path.join(p.root, `round-${round.number}`));
+  retryWhileLocked(() => fs.renameSync(p.dir, path.join(p.root, `round-${round.number}`)));
   return { round: round.number, firstSprint: round.sprintPlan.sprints[0]!.id, newTasks: round.taskPlan.tasks.map((t) => t.id) };
 }
 
 /** Drops the round that is being prepared. The approved plan is unaffected. */
 export function discardChanges(app: App, options: StepOptions = {}): void {
   const id = resolveProjectId(app, options.projectId);
-  fs.rmSync(changePaths(app, id).dir, { recursive: true, force: true });
+  removeTree(changePaths(app, id).dir);
 }

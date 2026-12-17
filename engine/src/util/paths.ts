@@ -1,5 +1,7 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { UserError } from '../errors.ts';
+import { isWindows } from './windows.ts';
 
 /**
  * Checks a repository-relative path taken from a plan (LLM or user data).
@@ -30,6 +32,26 @@ export function resolveInside(root: string, ...segments: string[]): string {
 export function isInside(root: string, target: string): boolean {
   const rel = path.relative(path.resolve(root), path.resolve(target));
   return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+}
+
+/**
+ * Whether two paths name the same file or folder. Windows ignores upper and
+ * lower case and may show one folder under two names (`RUNNER~1` and
+ * `runneradmin`), so there the real names of the existing parts are compared.
+ */
+export function samePath(a: string, b: string): boolean {
+  if (!isWindows) return path.resolve(a) === path.resolve(b);
+  return longPath(a).toLowerCase() === longPath(b).toLowerCase();
+}
+
+function longPath(p: string): string {
+  const abs = path.resolve(p);
+  try {
+    return fs.realpathSync.native(abs);
+  } catch {
+    const parent = path.dirname(abs);
+    return parent === abs ? abs : path.join(longPath(parent), path.basename(abs));
+  }
 }
 
 export function slugify(name: string): string {

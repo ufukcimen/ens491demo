@@ -9,8 +9,9 @@ import path from 'node:path';
 import { GitError } from './errors.ts';
 import { exec, type ExecResult } from './util/exec.ts';
 import { ensureDir, writeFileAtomic } from './util/fs.ts';
-import { isInside } from './util/paths.ts';
+import { isInside, samePath } from './util/paths.ts';
 import { redactTokens } from './util/redact.ts';
+import { isWindows } from './util/windows.ts';
 
 export interface GitContext {
   env: NodeJS.ProcessEnv;
@@ -46,6 +47,14 @@ async function git(dir: string, args: string[], ctx: GitContext, extra: { env?: 
     await new Promise((resolve) => setTimeout(resolve, 150 * (attempt + 1)));
   }
 }
+
+/**
+ * Settings stored in every repository the platform clones on Windows, so they
+ * also hold for the coding agent's own Git commands: files keep the line
+ * endings of the repository (scripts with Windows line endings do not run in
+ * Git Bash), and paths may be longer than 260 characters.
+ */
+export const WINDOWS_CLONE_CONFIG = isWindows ? ['--config', 'core.autocrlf=input', '--config', 'core.longpaths=true'] : [];
 
 const repoLocks = new Map<string, Promise<unknown>>();
 
@@ -196,9 +205,9 @@ async function prepareTaskWorktreeLocked(input: PrepareWorktreeInput, ctx: GitCo
   }
 
   const worktrees = await listWorktrees(input.repo, ctx);
-  const registered = worktrees.find((w) => path.resolve(w.path) === path.resolve(wtPath));
+  const registered = worktrees.find((w) => samePath(w.path, wtPath));
   const branchExists = await localBranchExists(input.repo, branch, ctx);
-  const elsewhere = worktrees.find((w) => w.branch === branch && path.resolve(w.path) !== path.resolve(wtPath));
+  const elsewhere = worktrees.find((w) => w.branch === branch && !samePath(w.path, wtPath));
   if (elsewhere) {
     throw new GitError('BRANCH_IN_USE', `Branch ${branch} is already checked out in ${elsewhere.path}. Nothing was changed.`);
   }
@@ -331,7 +340,7 @@ export async function cloneRepo(url: string, target: string, ctx: GitContext, au
   }
   ensureDir(path.dirname(target));
   const net = networkEnv(auth);
-  await gitOk(path.dirname(target), [...net.configArgs, 'clone', url, target], ctx, { env: net.env, timeoutMs: 300_000 });
+  await gitOk(path.dirname(target), [...net.configArgs, 'clone', ...WINDOWS_CLONE_CONFIG, url, target], ctx, { env: net.env, timeoutMs: 300_000 });
 }
 
 export async function ensureIdentity(repo: string, ctx: GitContext, fallback: { name: string; email: string }): Promise<void> {
@@ -381,7 +390,7 @@ export function removeTaskWorktree(repo: string, worktree: string, branch: strin
 /** A detached, throw-away checkout of one commit (used to verify a developer's pull request). */
 export function addDetachedWorktree(repo: string, worktree: string, sha: string, ctx: GitContext): Promise<void> {
   return withRepoLock(repo, async () => {
-    if (fs.existsSync(worktree)) await git(repo, ['worktree', 'remove', '--force', worktree], ctx);
+    if (fs.existsSync(worktree)) await removeWorktreeFolder(repo, worktree, ctx).catch(() => undefined);
     await git(repo, ['worktree', 'prune'], ctx);
     await gitOk(repo, ['worktree', 'add', '--detach', worktree, sha], ctx);
   });
@@ -389,18 +398,38 @@ export function addDetachedWorktree(repo: string, worktree: string, sha: string,
 
 export function removeDetachedWorktree(repo: string, worktree: string, ctx: GitContext): Promise<void> {
   return withRepoLock(repo, async () => {
-    await git(repo, ['worktree', 'remove', '--force', worktree], ctx);
+    await removeWorktreeFolder(repo, worktree, ctx).catch(() => undefined);
     await git(repo, ['worktree', 'prune'], ctx);
   });
+}
+
+/**
+ * Removes a worktree folder and Git's record of it. Windows refuses to delete
+ * a folder while a program uses a file in it, and `git worktree remove` then
+ * forgets the worktree but leaves half of the folder. So there the folder goes
+ * first (repeatedly, a stopped program lets go a moment later) and the record
+ * only after that; when it fails, cleaning up again is possible.
+ */
+async function removeWorktreeFolder(repo: string, worktree: string, ctx: GitContext): Promise<void> {
+  if (!isWindows) {
+    await gitOk(repo, ['worktree', 'remove', '--force', worktree], ctx);
+    return;
+  }
+  try {
+    await fs.promises.rm(worktree, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  } catch {
+    throw new GitError('FOLDER_IN_USE', `Windows could not delete ${worktree} because another program is using it. Close editors, terminals and Explorer windows that are open in that folder, then try again.`);
+  }
+  await git(repo, ['worktree', 'prune'], ctx);
 }
 
 async function removeTaskWorktreeLocked(repo: string, worktree: string, branch: string, ctx: GitContext): Promise<CleanupResult> {
   const notes: string[] = [];
   let worktreeRemoved = false;
-  const registered = (await listWorktrees(repo, ctx)).some((w) => path.resolve(w.path) === path.resolve(worktree));
+  const registered = (await listWorktrees(repo, ctx)).some((w) => samePath(w.path, worktree));
   if (registered) {
     // The user asked for cleanup explicitly; uncommitted leftovers of the attempt are discarded with it.
-    await gitOk(repo, ['worktree', 'remove', '--force', worktree], ctx);
+    await removeWorktreeFolder(repo, worktree, ctx);
     worktreeRemoved = true;
   } else {
     notes.push('There was no worktree to remove.');

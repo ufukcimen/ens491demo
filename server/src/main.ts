@@ -45,7 +45,8 @@ server.listen(port, host, async () => {
 // A background task must never take the whole app down.
 process.on('unhandledRejection', (reason) => console.error('Unexpected background error:', reason instanceof Error ? reason.message : reason));
 
-for (const sig of ['SIGINT', 'SIGTERM'] as const) {
+// SIGHUP: the window the app runs in was closed (the usual way to stop it on Windows).
+for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) {
   process.on(sig, () => {
     server.close();
     process.exit(0);

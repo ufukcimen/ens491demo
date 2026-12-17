@@ -31,8 +31,9 @@ import { newTaskRecord } from '../state.ts';
 import { buildChangeSummary } from '../summary.ts';
 import { detectCodingTool } from '../tools/detect.ts';
 import type { Assignee, AttemptSummary, BillingMode, FailureKind, Task, TaskFailure, TaskRecord } from '../types.ts';
-import { ensureDir, isProcessAlive } from '../util/fs.ts';
+import { ensureDir, isProcessAlive, removeTree } from '../util/fs.ts';
 import { createRedactor } from '../util/redact.ts';
+import { killProcessTree, tempDirEnv } from '../util/windows.ts';
 import { verifyTask } from '../verify.ts';
 import {
   baseRef,
@@ -423,7 +424,7 @@ async function pipeline(ctx: EngineContext, task: Task, claim: Claim, pre: Prefl
     // 2. Environments: the agent gets no GitHub token and only the provider key the billing mode allows.
     const tmp = taskTempDir(ctx, task.id);
     ensureDir(tmp);
-    const extra = { PORT: String(claim.record.port), TMPDIR: tmp, AIDP_TASK_ID: task.id };
+    const extra = { PORT: String(claim.record.port), ...tempDirEnv(tmp), AIDP_TASK_ID: task.id };
     const agentEnv = buildChildEnv({ parentEnv: ctx.env, config: ctx.config, tool: pre.runner.tool, billingMode: pre.billingMode, apiKey: pre.apiKey, extra });
     const checkEnv = buildChildEnv({ parentEnv: ctx.env, config: ctx.config, tool: null, billingMode: 'none', extra });
     const verificationCommand = verificationCommandOf(ctx);
@@ -605,7 +606,7 @@ export async function cancelTask(ctx: EngineContext, taskId: string): Promise<Ta
   // The run belongs to another process (or to one that is gone): stop the agent and record the cancellation.
   if (record.agentPid && isProcessAlive(record.agentPid)) {
     try {
-      process.kill(process.platform === 'win32' ? record.agentPid : -record.agentPid, 'SIGTERM');
+      killProcessTree(record.agentPid);
     } catch {
       /* already gone */
     }
@@ -633,7 +634,7 @@ export async function cleanupTask(ctx: EngineContext, taskId: string): Promise<{
   const worktree = record.worktree ?? taskWorktreePath(ctx.project.worktreesPath, taskId);
   const branch = record.branch ?? taskBranchName(taskId);
   const result = await removeTaskWorktree(ctx.project.repoPath, worktree, branch, gitContext(ctx));
-  fs.rmSync(taskTempDir(ctx, taskId), { recursive: true, force: true });
+  removeTree(taskTempDir(ctx, taskId));
   const updated = ctx.store.updateTask(taskId, (r) => {
     r.worktree = null;
     if (result.branchDeleted) r.branch = null;

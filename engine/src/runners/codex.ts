@@ -17,6 +17,7 @@ import { costOfUsage, priceFor } from '../billing.ts';
 import type { PlatformConfig } from '../config.ts';
 import type { Usage } from '../types.ts';
 import { exec } from '../util/exec.ts';
+import { removeScratch } from '../util/fs.ts';
 import { superviseTaskRun, truncate } from './supervise.ts';
 import type { CodingRunner, Invocation, TaskRunRequest, TaskRunResult, TextRunRequest, TextRunResult } from './types.ts';
 
@@ -174,8 +175,8 @@ export class CodexRunner implements CodingRunner {
       }
       return { ok: true, text, usage: null, error: null };
     } finally {
-      fs.rmSync(cwd, { recursive: true, force: true });
-      fs.rmSync(outDir, { recursive: true, force: true });
+      removeScratch(cwd);
+      removeScratch(outDir);
     }
   }
 }

@@ -12,7 +12,7 @@ import path from 'node:path';
 import { GitHubError } from '../errors.ts';
 import type { GitContext } from '../git.ts';
 import { exec } from '../util/exec.ts';
-import { ensureDir, readJsonIfExists, writeJsonAtomic } from '../util/fs.ts';
+import { ensureDir, readJsonIfExists, removeScratch, writeJsonAtomic } from '../util/fs.ts';
 import type { AccessReport, ChecksState, GitHubClient, PullRequest, RepoInfo, RepoRef } from './types.ts';
 
 interface StoredPr {
@@ -250,7 +250,7 @@ export class PracticeGitHub implements GitHubClient {
       this.save(db);
       return { sha };
     } finally {
-      fs.rmSync(scratch, { recursive: true, force: true });
+      removeScratch(scratch);
     }
   }
 

@@ -18,6 +18,7 @@ import { factualSummary } from '../summary.ts';
 import type { CriterionReview, ExecutionState, SprintGraph, SprintProgress, Stage, Task, TaskRecord, TaskStatus, VerificationResult } from '../types.ts';
 import { ensureDir, tailFile } from '../util/fs.ts';
 import { createRedactor } from '../util/redact.ts';
+import { tempDirEnv } from '../util/windows.ts';
 import { verifyTask } from '../verify.ts';
 import { baseRef, gitAuth, gitContext, limitsOf, repoRef, requireApprovedPlan, setStage, taskLogPaths, taskTempDir, verificationCommandOf, type EngineContext } from './context.ts';
 import { toPrRef } from './publish.ts';
@@ -140,7 +141,7 @@ async function verifyDeveloperPullRequest(ctx: EngineContext, task: Task, record
       verificationCommand: verificationCommandOf(ctx),
       setupCommand: ctx.plan.setupCommand,
       alwaysAllowedFiles: ctx.project.alwaysAllowedFiles,
-      env: buildChildEnv({ parentEnv: ctx.env, config: ctx.config, tool: null, billingMode: 'none', extra: { PORT: String(port), TMPDIR: tmp, AIDP_TASK_ID: task.id } }),
+      env: buildChildEnv({ parentEnv: ctx.env, config: ctx.config, tool: null, billingMode: 'none', extra: { PORT: String(port), ...tempDirEnv(tmp), AIDP_TASK_ID: task.id } }),
       timeoutMs: Math.round(ctx.settings.timeoutMinutes * 60_000),
       logPath: logs.verification,
       redact,

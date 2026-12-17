@@ -11,9 +11,33 @@ import os from 'node:os';
 import path from 'node:path';
 import type { PlatformConfig } from '../config.ts';
 import type { Usage } from '../types.ts';
-import { exec } from '../util/exec.ts';
+import { exec, resolveExecutable } from '../util/exec.ts';
+import { removeScratch } from '../util/fs.ts';
+import { isWindows } from '../util/windows.ts';
 import { superviseTaskRun, truncate } from './supervise.ts';
 import type { CodingRunner, Invocation, TaskRunRequest, TaskRunResult, TextRunRequest, TextRunResult } from './types.ts';
+
+/**
+ * On Windows Claude Code can run commands in Git Bash or in PowerShell. The
+ * permission lists in config/tools.json (what the agent may and may not run)
+ * are written for the Bash tool, so the agent gets exactly that one: Git Bash
+ * from the Git installation the platform itself uses, and PowerShell off.
+ */
+export function gitBashEnv(env: NodeJS.ProcessEnv): Record<string, string> {
+  const bash = isWindows ? findGitBash(env) : null;
+  return bash ? { CLAUDE_CODE_GIT_BASH_PATH: bash, CLAUDE_CODE_USE_POWERSHELL_TOOL: '0' } : {};
+}
+
+export function findGitBash(env: NodeJS.ProcessEnv): string | null {
+  const git = resolveExecutable('git', env);
+  if (!git) return null;
+  // git.exe lies in <Git>\cmd, <Git>\bin or <Git>\mingw64\bin.
+  for (const up of ['..', '../..']) {
+    const bash = path.resolve(path.dirname(git), up, 'bin', 'bash.exe');
+    if (fs.existsSync(bash)) return bash;
+  }
+  return null;
+}
 
 interface ClaudeCodingConfig {
   /** The flag that limits agent turns, or null when the installed version has none. */
@@ -112,7 +136,8 @@ export class ClaudeRunner implements CodingRunner {
       return { input, output, cached };
     };
 
-    const { result, stoppedByAdapter } = await superviseTaskRun(invocation, request, {
+    const env = { ...request.env, ...gitBashEnv(request.env) };
+    const { result, stoppedByAdapter } = await superviseTaskRun(invocation, { ...request, env }, {
       onLine: (line, stop) => {
         const ev = JSON.parse(line) as Record<string, any>;
         if (ev.type === 'assistant' && ev.message) {
@@ -205,7 +230,7 @@ export class ClaudeRunner implements CodingRunner {
       }
       return { ok: true, text: parsed.result, usage, error: null };
     } finally {
-      fs.rmSync(cwd, { recursive: true, force: true });
+      removeScratch(cwd);
     }
   }
 }
