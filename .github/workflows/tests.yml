@@ -76,6 +76,36 @@ jobs:
           $report.tools | Format-List id, state, version, path, detail, missingFlags
           foreach ($id in 'claude', 'codex') {
             $t = $report.tools | Where-Object id -eq $id
-            if ($t.state -ne 'not_logged_in' -or $t.missingFlags.Count -ne 0) { Write-Error "$id is not recognised correctly"; exit 1 }
+            # --max-turns works but is not listed in the help of Claude Code, on any system.
+            $missing = @($t.missingFlags | Where-Object { $_ -ne '--max-turns' })
+            if ($t.state -ne 'not_logged_in' -or $missing.Count -ne 0) { Write-Error "$id is not recognised correctly"; exit 1 }
           }
           exit 0
+      # A coding run exactly as the app starts it. Without a login it must end with that reason, not with a rejected option or a failed start.
+      - name: Start a coding run with the real tools
+        shell: bash
+        run: |
+          cat > engine/src/ci-real-tools.ts <<'EOT'
+          import fs from 'node:fs';
+          import os from 'node:os';
+          import path from 'node:path';
+          import { createApp, getSettings } from './app.ts';
+          import { childEnvFor } from './billing.ts';
+          import { createRunnerRegistry } from './runners/index.ts';
+          import { createRedactor } from './util/redact.ts';
+          const app = createApp();
+          for (const tool of ['claude', 'codex'] as const) {
+            const { env } = await childEnvFor(tool, { settings: getSettings(app), config: app.config, secrets: app.secrets, env: app.env });
+            const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'real tool '));
+            const log = (n: string) => path.join(cwd, 'logs', n);
+            const r = await createRunnerRegistry({ config: app.config, env: app.env }).get(tool).runTask({
+              taskId: 'T-01', task: { title: 't', filesToCreate: [], filesToModify: [] }, prompt: 'Say hello.', cwd, model: 'default', env,
+              timeoutMs: 120_000, maxTurns: 3, budgetUsd: 1, tokenBudget: null, allowedCommands: ['npm run verify'],
+              logs: { stdout: log('out'), stderr: log('err'), events: log('events') }, signal: new AbortController().signal, redact: createRedactor(),
+            });
+            const text = [r.errorMessage, r.finalMessage, ...['out', 'err', 'events'].map((n) => fs.readFileSync(log(n), 'utf8'))].join('\n');
+            console.log(`--- ${tool}:`, JSON.stringify({ exitCode: r.exitCode, timedOut: r.timedOut, spawnError: r.spawnError, errorMessage: r.errorMessage }), '\n' + text.slice(0, 1500));
+            if (r.spawnError || r.timedOut || /unknown option|unexpected argument|error: option/i.test(text) || !/log ?in|auth|401/i.test(text)) process.exitCode = 1;
+          }
+          EOT
+          npx tsx engine/src/ci-real-tools.ts
