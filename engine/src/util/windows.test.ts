@@ -12,11 +12,13 @@ import { buildChildEnv } from '../billing.ts';
 import { cloneRepo, commitAll, prepareTaskWorktree, removeTaskWorktree } from '../git.ts';
 import { createSecretStore, DpapiSecretStore } from '../secrets.ts';
 import { tempDir } from '../testing/fixtures.ts';
-import { createTestProject, testConfig, testEnv } from '../testing/harness.ts';
+import { ClaudeRunner } from '../runners/claude.ts';
+import { createTestProject, fakeExecutable, testConfig, testEnv } from '../testing/harness.ts';
 import { exec, resolveExecutable } from './exec.ts';
+import { createRedactor } from './redact.ts';
 import { isProcessAlive, writeJsonAtomic } from './fs.ts';
 import { samePath } from './paths.ts';
-import { assignEnv, envValue, isWindows, systemProgram, tempDirEnv, unwrapBatch } from './windows.ts';
+import { assignEnv, envValue, isWindows, systemProgram, tempDirEnv, unwrapBatch, windowsPowerShell } from './windows.ts';
 
 const write = (file: string, text: string) => {
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -167,6 +169,38 @@ describe.runIf(isWindows)('starting and stopping programs on Windows', () => {
     expect(await until(() => !isProcessAlive(pid), 3000)).toBe(true);
   });
 
+  it('cancelling a coding tool also stops what it left running in the background of Git Bash', async () => {
+    const dir = tempDir();
+    const pidFile = path.join(dir, 'pid').replaceAll('\\', '/');
+    const child = write(path.join(dir, 'child.js'), `require('fs').writeFileSync('${pidFile}', String(process.pid)); setInterval(() => {}, 1000);`).replaceAll('\\', '/');
+    const node = process.execPath.replaceAll('\\', '/');
+    const tool = fakeExecutable(dir, 'claude', `cat > /dev/null; sh -c '"${node}" "${child}" > /dev/null 2>&1 &'; sleep 60`);
+    const controller = new AbortController();
+    const run = new ClaudeRunner(testConfig(), tool).runTask({
+      taskId: 'T-01',
+      task: { title: 't', filesToCreate: [], filesToModify: [] },
+      prompt: 'p',
+      cwd: dir,
+      model: null,
+      env: testEnv(),
+      timeoutMs: 50_000,
+      maxTurns: null,
+      budgetUsd: null,
+      tokenBudget: null,
+      allowedCommands: [],
+      logs: { stdout: path.join(dir, 'a.log'), stderr: path.join(dir, 'b.log'), events: path.join(dir, 'c.log') },
+      signal: controller.signal,
+      redact: createRedactor(),
+    });
+    expect(await until(() => fs.existsSync(pidFile) && fs.readFileSync(pidFile, 'utf8') !== '', 30_000)).toBe(true);
+    const pid = Number(fs.readFileSync(pidFile, 'utf8'));
+    const started = Date.now();
+    controller.abort();
+    expect(await run).toMatchObject({ cancelled: true });
+    expect(Date.now() - started).toBeLessThan(4000);
+    expect(await until(() => !isProcessAlive(pid), 2000)).toBe(true);
+  });
+
   it('removes a GitHub token from the environment however its name is spelled', () => {
     const env = buildChildEnv({ parentEnv: { github_token: 'ghp_x', Anthropic_Api_Key: 'k', Path: 'p' }, config: testConfig(), tool: 'claude', billingMode: 'subscription' });
     expect(env).toEqual({ Path: 'p' });
@@ -180,7 +214,7 @@ describe.runIf(isWindows)('files and folders on Windows', () => {
     writeJsonAtomic(file, { n: 1 });
     const flag = path.join(dir, 'locked');
     const script = `$f = [IO.File]::Open('${file}', 'Open', 'Read', 'None'); [IO.File]::WriteAllText('${flag}', 'x'); [Threading.Thread]::Sleep(700); $f.Close()`;
-    const holder = exec(systemProgram('WindowsPowerShell', 'v1.0', 'powershell.exe'), ['-NoProfile', '-Command', script]);
+    const holder = exec(windowsPowerShell(), ['-NoProfile', '-Command', script]);
     expect(await until(() => fs.existsSync(flag))).toBe(true);
     expect(() => fs.renameSync(file, `${file}.x`)).toThrow(); // really locked
     writeJsonAtomic(file, { n: 2 });
@@ -233,7 +267,7 @@ describe.runIf(isWindows)('credentials on Windows', () => {
     expect(fs.existsSync(path.join(home, 'secrets.json'))).toBe(false); // the plain-file fallback was not needed
     expect(fs.readFileSync(file, 'utf8')).not.toContain(token);
     // A fresh store, as after a restart of the app.
-    const again = new DpapiSecretStore(home, systemProgram('WindowsPowerShell', 'v1.0', 'powershell.exe'));
+    const again = new DpapiSecretStore(home, windowsPowerShell());
     expect(await again.get('github-token')).toBe(token);
     expect(await again.get('anthropic-api-key')).toBe('sk-ant-test-0000000000000000');
     expect(await again.get('openai-api-key')).toBeNull();

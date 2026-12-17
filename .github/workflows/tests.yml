@@ -68,11 +68,11 @@ jobs:
       - name: Install the real Claude Code and Codex CLI through the app
         shell: pwsh
         run: |
-          npm run --silent aidp -- install-tool claude --yes
+          node bin/aidp.mjs install-tool claude --yes
           if ($LASTEXITCODE -ne 0) { exit 1 }
-          npm run --silent aidp -- install-tool codex --yes
+          node bin/aidp.mjs install-tool codex --yes
           if ($LASTEXITCODE -ne 0) { exit 1 }
-          $report = npm run --silent aidp -- doctor --json | Out-String | ConvertFrom-Json
+          $report = node bin/aidp.mjs doctor --json | Out-String | ConvertFrom-Json
           $report.tools | Format-List id, state, version, path, detail, missingFlags
           foreach ($id in 'claude', 'codex') {
             $t = $report.tools | Where-Object id -eq $id

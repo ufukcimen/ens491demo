@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { envValue, isWindows, killProcessTree, windowsSpawnTarget, type SpawnTarget } from './windows.ts';
+import { envValue, isWindows, killProcessTree, windowsSpawnTarget, type ProcessContainer, type SpawnTarget } from './windows.ts';
 
 export interface ExecOptions {
   cwd?: string;
@@ -14,6 +14,8 @@ export interface ExecOptions {
   onStdout?: (chunk: string) => void;
   onStderr?: (chunk: string) => void;
   onSpawn?: (pid: number) => void;
+  /** Windows only: the program is put in here and the container is closed when the run ends, so that nothing it started stays behind. */
+  container?: ProcessContainer | null;
   /** Keep at most this many characters of each stream in memory (the callbacks still see everything). */
   maxBuffer?: number;
 }
@@ -70,6 +72,7 @@ export function exec(command: string, args: string[], options: ExecOptions = {})
       if (timer) clearTimeout(timer);
       if (killTimer) clearTimeout(killTimer);
       if (closeTimer) clearTimeout(closeTimer);
+      options.container?.close();
       options.signal?.removeEventListener('abort', onAbort);
       resolve({
         code: null,
@@ -106,6 +109,7 @@ export function exec(command: string, args: string[], options: ExecOptions = {})
 
     const killTree = (sig: NodeJS.Signals) => {
       if (!child.pid) return;
+      options.container?.close();
       try {
         killProcessTree(child.pid, sig);
       } catch {
@@ -121,7 +125,7 @@ export function exec(command: string, args: string[], options: ExecOptions = {})
       killTimer = setTimeout(() => killTree('SIGKILL'), 3000);
       killTimer.unref();
       if (isWindows) {
-        // A program started from Git Bash can slip out of the process tree and keep the output open.
+        // Without a container, a program started from Git Bash can slip out of the process tree and keep the output open.
         closeTimer = setTimeout(() => {
           child.stdout?.destroy();
           child.stderr?.destroy();
@@ -146,7 +150,9 @@ export function exec(command: string, args: string[], options: ExecOptions = {})
     }
 
     child.on('spawn', () => {
-      if (child.pid) options.onSpawn?.(child.pid);
+      if (!child.pid) return;
+      options.container?.add(child.pid);
+      options.onSpawn?.(child.pid);
     });
     child.stdout?.setEncoding('utf8');
     child.stderr?.setEncoding('utf8');

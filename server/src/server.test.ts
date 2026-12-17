@@ -5,6 +5,7 @@ import { createApp, updateSettings, type App } from '../../engine/src/app.ts';
 import { MemorySecretStore } from '../../engine/src/secrets.ts';
 import { tempDir } from '../../engine/src/testing/fixtures.ts';
 import { testConfig, testEnv } from '../../engine/src/testing/harness.ts';
+import { isWindows } from '../../engine/src/util/windows.ts';
 import { createApiServer } from './server.ts';
 
 let server: http.Server;
@@ -86,7 +87,7 @@ describe('local HTTP API', () => {
     const refused = await api('POST', '/api/tools/claude/install', {});
     expect(refused.status).toBe(400);
     expect(refused.data.error.code).toBe('CONFIRMATION_REQUIRED');
-    expect(refused.data.error.details.command).toContain('https://claude.ai/install.sh');
+    expect(refused.data.error.details.command).toMatch(isWindows ? /^(winget install --id Anthropic\.ClaudeCode|npm install -g @anthropic-ai\/claude-code)/ : /https:\/\/claude\.ai\/install\.sh/);
     expect((await api('GET', '/api/doctor')).data.tools.map((t: any) => t.id)).toEqual(['git', 'node', 'github', 'codex', 'claude']);
   });
 

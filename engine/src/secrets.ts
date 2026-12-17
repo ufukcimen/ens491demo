@@ -13,7 +13,7 @@ import path from 'node:path';
 import { UserError } from './errors.ts';
 import { exec, resolveExecutable } from './util/exec.ts';
 import { readJsonIfExists, writeJsonAtomic } from './util/fs.ts';
-import { isWindows, systemProgram } from './util/windows.ts';
+import { isWindows, powershellEnv, systemProgram, windowsPowerShell } from './util/windows.ts';
 
 export const SECRET_NAMES = ['github-token', 'anthropic-api-key', 'openai-api-key'] as const;
 export type SecretName = (typeof SECRET_NAMES)[number];
@@ -170,13 +170,12 @@ export class DpapiSecretStore implements SecretStore {
         : ['[Convert]::FromBase64String($text)', '[Text.Encoding]::UTF8.GetString($out)'];
     const script = [
       "$ErrorActionPreference = 'Stop'",
-      // Not Add-Type: started from PowerShell 7, Windows PowerShell can fail to find its own commands.
-      "[void][Reflection.Assembly]::LoadWithPartialName('System.Security')",
+      'Add-Type -AssemblyName System.Security',
       '$text = [Console]::In.ReadToEnd().Trim()',
       `$out = [Security.Cryptography.ProtectedData]::${direction}(${decode}, $null, 'CurrentUser')`,
       `[Console]::Out.Write(${encode})`,
     ].join('; ');
-    const r = await exec(this.powershellPath, ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script], { input: value, timeoutMs: 30_000 });
+    const r = await exec(this.powershellPath, ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script], { input: value, env: powershellEnv(), timeoutMs: 30_000 });
     const out = r.stdout.trim();
     if (r.code !== 0 || !out) throw new Error(`Windows data protection failed (${direction})`);
     return out;
@@ -248,8 +247,7 @@ export function createSecretStore(homeDir: string, env: NodeJS.ProcessEnv = proc
     if (tool) return new FallbackSecretStore(new SecretToolStore(tool), file);
   }
   if (isWindows) {
-    const powershell = systemProgram('WindowsPowerShell', 'v1.0', 'powershell.exe');
-    if (fs.existsSync(powershell)) return new FallbackSecretStore(new DpapiSecretStore(homeDir, powershell), file);
+    if (fs.existsSync(windowsPowerShell())) return new FallbackSecretStore(new DpapiSecretStore(homeDir, windowsPowerShell()), file);
   }
   return file;
 }

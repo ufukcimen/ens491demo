@@ -10,9 +10,10 @@
  * only an unknown wrapper goes through the interpreter, with every special
  * character escaped.
  */
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export const isWindows = process.platform === 'win32';
 
@@ -106,6 +107,52 @@ export function windowsSpawnTarget(file: string, args: string[], env: NodeJS.Pro
 /** A program that belongs to Windows itself, by full path: never something of the same name in the current folder. */
 export function systemProgram(...relative: string[]): string {
   return path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', ...relative);
+}
+
+export const windowsPowerShell = () => systemProgram('WindowsPowerShell', 'v1.0', 'powershell.exe');
+
+/** The environment for Windows PowerShell. Started from PowerShell 7 it would inherit a module path on which it does not find its own commands. */
+export function powershellEnv(): NodeJS.ProcessEnv {
+  return Object.fromEntries(Object.entries(process.env).filter(([name]) => name.toUpperCase() !== 'PSMODULEPATH'));
+}
+
+export interface ProcessContainer {
+  add(pid: number): void;
+  /** Ends every program in the container. */
+  close(): void;
+}
+
+/**
+ * Opens a container for a coding tool on Windows (see windows-job.ps1). It is
+ * ready before the tool starts, so nothing the tool starts can escape it.
+ * Returns null on other systems, which have process groups, and when this
+ * computer does not allow it; stopping then falls back to the process tree.
+ */
+export function openProcessContainer(timeoutMs = 20_000): Promise<ProcessContainer | null> {
+  if (!isWindows) return Promise.resolve(null);
+  const script = fileURLToPath(new URL('./windows-job.ps1', import.meta.url));
+  return new Promise((resolve) => {
+    const helper = spawn(windowsPowerShell(), ['-NoLogo', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', script], {
+      env: powershellEnv(),
+      stdio: ['pipe', 'pipe', 'ignore'],
+      windowsHide: true,
+    });
+    const close = () => void helper.kill();
+    const giveUp = () => {
+      clearTimeout(timer);
+      close();
+      resolve(null);
+    };
+    const timer = setTimeout(giveUp, timeoutMs);
+    helper.on('error', giveUp);
+    helper.on('exit', giveUp);
+    helper.stdin.on('error', () => undefined);
+    helper.stdout.setEncoding('utf8').on('data', (text: string) => {
+      if (!text.includes('ready')) return;
+      clearTimeout(timer);
+      resolve({ add: (pid) => void helper.stdin.write(`${pid}\n`), close });
+    });
+  });
 }
 
 /**

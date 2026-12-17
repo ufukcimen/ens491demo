@@ -216,10 +216,10 @@ describe('secrets', () => {
     await store.set('github-token', 'ghp_abcdefghijklmnopqrstuvwxyz012345');
     expect(await store.get('github-token')).toBe('ghp_abcdefghijklmnopqrstuvwxyz012345');
     if (isWindows) {
-      // One line per account that has access: only the current user.
+      // Every account with access: only the current user.
       const acl = await exec('icacls', [store.file]);
-      expect(acl.stdout.match(/:\(/g)).toHaveLength(1);
-      expect(acl.stdout.toLowerCase()).toContain(`${os.userInfo().username.toLowerCase()}:(f)`);
+      const accounts = [...acl.stdout.replace(store.file, '').matchAll(/(\S.*):\(.*\)/g)].map((m) => m[1]!.split('\\').pop()!.toLowerCase());
+      expect(accounts, acl.stdout).toEqual([os.userInfo().username.toLowerCase()]);
     } else {
       expect(fs.statSync(store.file).mode & 0o777).toBe(0o600);
     }

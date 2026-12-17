@@ -42,8 +42,8 @@ describe('state store', () => {
 
   it('refuses to write while a live process holds the lock', () => {
     const store = new StateStore(path.join(tempDir(), 'state.json'), 'demo', { lockTimeoutMs: 150 });
-    // PID 1 is always alive, so this lock looks like a second running process.
-    fs.writeFileSync(store.lockFile, JSON.stringify({ pid: 1 }));
+    // The parent process is alive, so this lock looks like a second running process.
+    fs.writeFileSync(store.lockFile, JSON.stringify({ pid: process.ppid }));
     expect(() => store.update(() => undefined)).toThrow(/Another process/);
   });
 

@@ -150,9 +150,9 @@ function gitForWindows(): string {
   return path.dirname(path.dirname(bash));
 }
 
-/** A PATH with the given folders, the basic system tools and nothing else (no Git, no Node.js, no coding tools). */
+/** A PATH with the given folders, Git and the basic system tools, and nothing else (no coding tools). */
 export function systemPath(...dirs: string[]): string {
-  const system = isWindows ? [path.join(gitForWindows(), 'usr', 'bin'), path.join(process.env.SystemRoot!, 'System32')] : ['/usr/bin', '/bin'];
+  const system = isWindows ? [path.join(gitForWindows(), 'cmd'), path.join(gitForWindows(), 'usr', 'bin'), path.join(process.env.SystemRoot!, 'System32')] : ['/usr/bin', '/bin'];
   return [...dirs, ...system].join(path.delimiter);
 }
 

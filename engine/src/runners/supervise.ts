@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { exec, type ExecResult } from '../util/exec.ts';
 import { ensureDir } from '../util/fs.ts';
+import { openProcessContainer } from '../util/windows.ts';
 import type { Invocation, TaskRunRequest } from './types.ts';
 
 export interface Supervised {
@@ -50,7 +51,9 @@ export async function superviseTaskRun(invocation: Invocation, request: TaskRunR
   };
 
   try {
+    const container = await openProcessContainer();
     const result = await exec(invocation.command, invocation.args, {
+      container,
       cwd: invocation.cwd,
       env: request.env,
       input: invocation.stdin,

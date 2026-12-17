@@ -14,7 +14,7 @@ export function retryWhileLocked<T>(fn: () => T): T {
     try {
       return fn();
     } catch (e) {
-      if (!isWindows || attempt >= 12 || !isLockError(e)) throw e;
+      if (!isWindows || attempt >= 12 || !(isLockError(e) || (e as NodeJS.ErrnoException).code === 'ENOTEMPTY')) throw e;
       sleepSync(Math.min(250, 10 * 2 ** attempt));
     }
   }
@@ -26,7 +26,8 @@ export function isLockError(e: unknown): boolean {
 
 /** Deletes a folder with everything in it; a missing folder is fine. */
 export function removeTree(dir: string): void {
-  fs.rmSync(dir, { recursive: true, force: true, ...(isWindows ? { maxRetries: 10, retryDelay: 100 } : {}) });
+  // Not Node's own maxRetries: it repeats per level of nested folders and can take minutes.
+  retryWhileLocked(() => fs.rmSync(dir, { recursive: true, force: true }));
 }
 
 /** Deletes a temporary folder of our own. Leftovers are harmless, so a failure never hides the result of the work. */

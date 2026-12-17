@@ -415,9 +415,16 @@ async function removeWorktreeFolder(repo: string, worktree: string, ctx: GitCont
     await gitOk(repo, ['worktree', 'remove', '--force', worktree], ctx);
     return;
   }
-  try {
-    await fs.promises.rm(worktree, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
-  } catch {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await fs.promises.rm(worktree, { recursive: true, force: true });
+      break;
+    } catch {
+      if (attempt < 8) {
+        await new Promise((resolve) => setTimeout(resolve, 100 * attempt));
+        continue;
+      }
+    }
     throw new GitError('FOLDER_IN_USE', `Windows could not delete ${worktree} because another program is using it. Close editors, terminals and Explorer windows that are open in that folder, then try again.`);
   }
   await git(repo, ['worktree', 'prune'], ctx);
