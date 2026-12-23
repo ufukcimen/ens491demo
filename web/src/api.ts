@@ -130,6 +130,11 @@ export interface AppView {
   };
 }
 
+/** Answer to "delete this project": refused while its repository still exists on GitHub. */
+export type DeleteProjectResult =
+  | { deleted: false; name: string; repo: string; repoUrl: string }
+  | { deleted: true; name: string; repo: string; host: 'github' | 'practice'; keptFolder: string | null };
+
 export interface ToolStatus {
   id: 'git' | 'node' | 'github' | 'codex' | 'claude';
   displayName: string;

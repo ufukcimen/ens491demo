@@ -26,7 +26,7 @@ import { cancelTask, cleanupTask, republishTask, retryTask, runAllReady, startTa
 import { getGraph, getReview, getStatus, mergeTask, readTaskLog, sendBack, startSprint, syncSprint } from '../../engine/src/execution/sync.ts';
 import { getActiveProjectId, listProjectIds, readProjectConfig, setActiveProjectId } from '../../engine/src/home.ts';
 import { approveChanges, checkChangePlan, confirmChangeRequirements, discardChanges, finishedRounds, planChanges, readChangeRound, requestChanges, saveChangePlanEdits } from '../../engine/src/pipeline/changes.ts';
-import { initProject, previewInit, type InitInput } from '../../engine/src/pipeline/project.ts';
+import { deleteProject, initProject, previewInit, type InitInput } from '../../engine/src/pipeline/project.ts';
 import { saveProjectSettings } from '../../engine/src/pipeline/projectSettings.ts';
 import { apiProviderFor } from '../../engine/src/pipeline/providers.ts';
 import { approvePlan, checkPlan, confirmRequirements, decompose, intakeRequirements, planSprints, savePlanEdits } from '../../engine/src/pipeline/steps.ts';
@@ -233,6 +233,12 @@ route('POST', '/api/projects', ({ app, jobs, body }) => {
 route('POST', '/api/projects/:id/activate', ({ app, params }) => {
   setActiveProjectId(app.homeDir, params.id!);
   return { activeProjectId: params.id };
+});
+// Deleting: only from the app, and only when the repository is gone from GitHub (otherwise its address is returned).
+route('DELETE', '/api/projects/:id', async ({ app, params }) => {
+  const result = await deleteProject(app, params.id!);
+  if (result.deleted) await stopProjectApp(params.id!);
+  return result;
 });
 
 // ----------------------------------------------------------------- pipeline

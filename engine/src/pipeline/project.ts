@@ -2,15 +2,19 @@
  * Project setup: create or connect the repository, clone it into the
  * workspace and make the initial commit. All of it is program code; no model
  * is involved. Creating a repository needs an explicit confirmation that
- * shows owner, name and visibility. Nothing is ever overwritten or deleted.
+ * shows owner, name and visibility. Setting up never overwrites or deletes anything.
+ *
+ * Deleting a project removes only the platform's own records of it, and only
+ * once its repository is gone from GitHub; the platform never deletes a
+ * repository or the project's folder in the workspace.
  */
 import fs from 'node:fs';
 import { currentHost, getSettings, githubFor, type App } from '../app.ts';
 import { GitHubError, UserError, errorMessage } from '../errors.ts';
 import { cloneRepo, ensureIdentity, headSha, initialCommit, listTrackedFiles, remoteBranchExists, type GitAuth } from '../git.ts';
-import { listProjectIds, projectPaths, setActiveProjectId, writeProjectConfig } from '../home.ts';
+import { listProjectIds, projectPaths, readProjectConfig, removeProject, setActiveProjectId, writeProjectConfig } from '../home.ts';
 import type { ProjectConfig } from '../types.ts';
-import { writeJsonAtomic } from '../util/fs.ts';
+import { readJsonIfExists, writeJsonAtomic } from '../util/fs.ts';
 import { resolveInside, slugify } from '../util/paths.ts';
 import path from 'node:path';
 
@@ -179,4 +183,41 @@ export async function initProject(app: App, input: InitInput, options: { confirm
   if (hadExistingCode) writeJsonAtomic(projectPaths(app.homeDir, project.id).overview, { fileTree: overview.fileTree, readme: overview.readme });
   setActiveProjectId(app.homeDir, project.id);
   return project;
+}
+
+export type DeleteProjectResult =
+  /** The repository still exists on GitHub: nothing was deleted. */
+  | { deleted: false; name: string; repo: string; repoUrl: string }
+  | {
+      deleted: true;
+      name: string;
+      repo: string;
+      host: 'github' | 'practice';
+      /** The project's folder in the workspace, which is left as it is (null when there is none). */
+      keptFolder: string | null;
+    };
+
+/**
+ * Deletes a project from the platform, but only when its repository no longer
+ * exists on GitHub. While the repository exists, nothing is changed and its
+ * address is returned so the user can delete it there first. A practice
+ * project has no repository on GitHub and is deleted straight away.
+ *
+ * When GitHub cannot be asked (no sign-in, no connection), this fails and
+ * nothing is deleted.
+ */
+export async function deleteProject(app: App, projectId: string): Promise<DeleteProjectResult> {
+  const project = readProjectConfig(app.homeDir, projectId);
+  const repo = `${project.repo.owner}/${project.repo.name}`;
+  if (project.repo.host === 'github') {
+    const info = await githubFor(app, 'github').getRepo({ owner: project.repo.owner, name: project.repo.name });
+    if (info) return { deleted: false, name: project.name, repo: `${info.owner}/${info.name}`, repoUrl: info.htmlUrl };
+  }
+  const state = readJsonIfExists<{ tasks?: Record<string, { status?: string }> }>(projectPaths(app.homeDir, projectId).state);
+  const busy = Object.entries(state?.tasks ?? {}).filter(([, t]) => t.status === 'RUNNING' || t.status === 'VERIFYING').map(([id]) => id);
+  if (busy.length) {
+    throw new UserError('PROJECT_BUSY', `"${project.name}" has work in progress (${busy.join(', ')}). Cancel it first, then delete the project; nothing was deleted.`);
+  }
+  removeProject(app.homeDir, projectId);
+  return { deleted: true, name: project.name, repo, host: project.repo.host, keptFolder: fs.existsSync(project.repoPath) ? project.repoPath : null };
 }

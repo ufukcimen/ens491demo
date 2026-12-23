@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { m } from '../../../engine/src/messages/index.ts';
-import { post, runJob } from '../api.ts';
+import { del, post, runJob, type DeleteProjectResult } from '../api.ts';
 import type { ScreenProps } from '../App.tsx';
 import { Button, Card, Choice, ErrorBox, ExternalLink, Field, Modal, Notice, Pill, useAction } from '../ui.tsx';
 
@@ -21,7 +21,9 @@ export function ProjectScreen({ view, refresh, go, expert }: ScreenProps) {
   // Open the "new project" form straight away when there is no project yet, or when the current
   // project is of the other kind than the one just chosen in Setup (practice vs real).
   const otherKind = view.project !== null && (view.project.project.repo.host === 'practice') !== practice;
-  const [showForm, setShowForm] = useState(view.project === null || otherKind);
+  const [formWanted, setShowForm] = useState(view.project === null || otherKind);
+  // With no project left (the last one was deleted) the form is the only thing to show.
+  const showForm = formWanted || view.projects.length === 0;
   const [name, setName] = useState('');
   const [mode, setMode] = useState<'create' | 'connect'>('create');
   const [owner, setOwner] = useState('');
@@ -32,6 +34,16 @@ export function ProjectScreen({ view, refresh, go, expert }: ScreenProps) {
   const [preview, setPreview] = useState<Preview | null>(null);
   const [creating, setCreating] = useState(false);
   const action = useAction();
+  const removal = useAction();
+  const [removed, setRemoved] = useState<DeleteProjectResult | null>(null);
+
+  // The server first looks for the repository on GitHub and deletes the project only when it is gone.
+  const remove = (projectId: string) =>
+    removal.run(async () => {
+      setRemoved(null);
+      setRemoved(await del<DeleteProjectResult>(`/api/projects/${projectId}`));
+      await refresh();
+    });
 
   useEffect(() => {
     // Suggest the signed-in account as the owner.
@@ -67,6 +79,35 @@ export function ProjectScreen({ view, refresh, go, expert }: ScreenProps) {
         <p>{t.intro}</p>
       </div>
 
+      <ErrorBox error={removal.error} onDismiss={() => removal.setError(null)} />
+      {removed && (
+        <div className={`notice notice-${removed.deleted ? 'ok' : 'warn'}`} role="status">
+          <div className="notice-body">
+            <strong>{removed.deleted ? t.deletedTitle(removed.name) : t.deleteBlockedTitle(removed.name)}</strong>
+            {removed.deleted ? (
+              <>
+                <div>{removed.host === 'practice' ? t.deletedPractice : t.deletedNotFound(removed.repo)}</div>
+                {removed.keptFolder && (
+                  <div className="muted">
+                    {t.deletedKeptFolder} <span className="mono" style={{ overflowWrap: 'anywhere' }}>{removed.keptFolder}</span>
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+                <div>{t.deleteBlocked(removed.repo)}</div>
+                <div>
+                  <ExternalLink href={removed.repoUrl}>{t.deleteBlockedLink(removed.repo)}</ExternalLink>
+                </div>
+              </>
+            )}
+          </div>
+          <button className="icon-btn" onClick={() => setRemoved(null)} aria-label={m().common.close}>
+            ×
+          </button>
+        </div>
+      )}
+
       {view.projects.length > 0 && (
         <Card title={t.existing} actions={!showForm && <Button onClick={() => setShowForm(true)}>{t.newProject}</Button>}>
           <table className="table">
@@ -96,6 +137,11 @@ export function ProjectScreen({ view, refresh, go, expert }: ScreenProps) {
                         {t.switchTo}
                       </Button>
                     )}
+                  </td>
+                  <td style={{ textAlign: 'right', width: 1, whiteSpace: 'nowrap' }}>
+                    <Button kind="danger" size="small" title={t.deleteHint} busyLabel={t.deleteChecking} onClick={() => remove(p.id)}>
+                      {t.deleteProject}
+                    </Button>
                   </td>
                 </tr>
               ))}

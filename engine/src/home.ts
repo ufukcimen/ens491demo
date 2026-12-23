@@ -90,6 +90,18 @@ export function setActiveProjectId(homeDir: string, projectId: string): void {
   writeJsonAtomic(path.join(homeDir, 'active-project.json'), { projectId });
 }
 
+/**
+ * Removes the platform's own records of a project (configuration, plans, state, logs).
+ * The project's folder in the workspace and its repository are not touched.
+ */
+export function removeProject(homeDir: string, projectId: string): void {
+  const { dir } = projectPaths(homeDir, projectId);
+  const activeFile = path.join(homeDir, 'active-project.json');
+  if (readJsonIfExists<{ projectId?: string }>(activeFile)?.projectId === projectId) fs.rmSync(activeFile, { force: true });
+  // Retries: on Windows a file that was just read can be locked for a moment.
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+}
+
 export function requireActiveProjectId(homeDir: string): string {
   const id = getActiveProjectId(homeDir);
   if (!id) throw new UserError('NO_ACTIVE_PROJECT', 'There is no project yet. Create one first (Project screen, or "aidp init").');

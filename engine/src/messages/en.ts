@@ -266,6 +266,17 @@ export const en = {
     newProject: 'Start another project',
     folder: 'Folder on this computer',
     practiceNote: 'Practice mode: the repository is created on this computer only, not on GitHub.',
+    deleteProject: 'Delete',
+    deleteHint: 'Removes the project from this app, once its repository no longer exists on GitHub.',
+    deleteChecking: 'Checking GitHub…',
+    deleteBlockedTitle: (name: string) => `"${name}" was not deleted`,
+    deleteBlocked: (repo: string) =>
+      `The repository ${repo} still exists on GitHub. Delete it there first (Settings → Danger Zone → Delete this repository), then press Delete again.`,
+    deleteBlockedLink: (repo: string) => `Open ${repo} on GitHub`,
+    deletedTitle: (name: string) => `"${name}" was deleted from the app`,
+    deletedNotFound: (repo: string) => `The repository ${repo} was not found on GitHub, so the project was removed from this app.`,
+    deletedPractice: 'This was a practice project with no repository on GitHub, so it was removed from this app.',
+    deletedKeptFolder: 'Its folder on this computer was left as it is:',
   },
 
   requirements: {
